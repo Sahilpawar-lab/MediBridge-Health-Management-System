@@ -27,6 +27,7 @@ public class Hospital_Registration extends javax.swing.JFrame {
 
     public Hospital_Registration() {
         initComponents();
+        
         // Prepare ContentPanel for switching panels
     ContentPanel.setLayout(null);
 

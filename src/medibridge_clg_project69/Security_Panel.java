@@ -115,12 +115,44 @@ public class Security_Panel extends javax.swing.JPanel {
 
     private void registerHospitalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerHospitalActionPerformed
         // TODO add your handling code here:
+       
+        //validation and authentication >>
+        //    // 1. Empty field validation
+
+        if (hcodeSecurity.getText().trim().isEmpty() ||
+    passSecurity.getText().trim().isEmpty() ||
+    cpassSecurity.getText().trim().isEmpty()) {
+
+    JOptionPane.showMessageDialog(this, 
+        "Please fill all required fields", 
+        "Validation Error", 
+        JOptionPane.ERROR_MESSAGE);
+         return;
+        }
+        
+       //     // 2. Password match validation
+        if (!passSecurity.getText().equals(cpassSecurity.getText())) {
+    JOptionPane.showMessageDialog(this, 
+        "Passwords do not match", 
+        "Validation Error", 
+        JOptionPane.ERROR_MESSAGE);
+         return;
+        }
+
+        // 3. Username uniqueness check (DB)
+    if (HospitalService.isUsernameExists(hcodeSecurity.getText())) {
+        JOptionPane.showMessageDialog(this,
+            "Hospital code already exists. Choose another.",
+            "Validation Error",
+            JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+        
+        //   //finally save
         Hospital_Registration.hospital.setUsername(hcodeSecurity.getText());
-    Hospital_Registration.hospital.setPassword(passSecurity.getText());
-
-    HospitalService.registerHospital(Hospital_Registration.hospital);
-
-    JOptionPane.showMessageDialog(this, "Hospital Registered Successfully!");
+        Hospital_Registration.hospital.setPassword(passSecurity.getText());
+        HospitalService.registerHospital(Hospital_Registration.hospital);
+        JOptionPane.showMessageDialog(this, "Hospital Registered Successfully!");
     }//GEN-LAST:event_registerHospitalActionPerformed
 
 

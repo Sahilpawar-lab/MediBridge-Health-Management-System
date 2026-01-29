@@ -7,6 +7,17 @@ import model.Hospital;
 import org.bson.Document;
 
 public class HospitalService {
+    
+    // NEW METHOD (add this ABOVE or BELOW registerHospital, anywhere inside class)
+    public static boolean isUsernameExists(String username) {
+        MongoDatabase db = MongoConnection.getDatabase();
+        MongoCollection<Document> col = db.getCollection("hospitals");
+
+        Document query = new Document("username", username);
+        Document result = col.find(query).first();
+
+        return result != null;
+    }
 
     public static void registerHospital(Hospital hospital) {
 

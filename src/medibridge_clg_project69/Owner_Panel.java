@@ -4,6 +4,7 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+import javax.swing.JOptionPane;
 import medibridge_clg_project69.Hospital_Registration;
 
 /**
@@ -20,6 +21,19 @@ public class Owner_Panel extends javax.swing.JPanel {
     }
 
 public void saveOwnerInfo() {
+    
+    if (!aadharAdmin.getText().matches("\\d{12}")) {
+    JOptionPane.showMessageDialog(this, 
+        "Aadhaar must be 12 digits");
+    return;
+    }
+
+    if (!contactAdmin.getText().matches("\\d{10}")) {
+    JOptionPane.showMessageDialog(this, 
+        "Phone number must be 10 digits");
+    return;
+    }
+
     Hospital_Registration.hospital.setAdminName(nameAdmin.getText());
     Hospital_Registration.hospital.setDesignation(desigAdmin.getText());
     Hospital_Registration.hospital.setAdminContactNumber(contactAdmin.getText());
