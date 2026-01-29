@@ -4,7 +4,9 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
-
+import service.HospitalService;
+import medibridge_clg_project69.Hospital_Registration;
+import javax.swing.JOptionPane;
 /**
  *
  * @author SAHIL PAWAR
@@ -59,6 +61,11 @@ public class Security_Panel extends javax.swing.JPanel {
         registerHospital.setBackground(new java.awt.Color(204, 204, 255));
         registerHospital.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         registerHospital.setText("Register");
+        registerHospital.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                registerHospitalActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -105,6 +112,16 @@ public class Security_Panel extends javax.swing.JPanel {
     private void cpassSecurityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cpassSecurityActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_cpassSecurityActionPerformed
+
+    private void registerHospitalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerHospitalActionPerformed
+        // TODO add your handling code here:
+        Hospital_Registration.hospital.setUsername(hcodeSecurity.getText());
+    Hospital_Registration.hospital.setPassword(passSecurity.getText());
+
+    HospitalService.registerHospital(Hospital_Registration.hospital);
+
+    JOptionPane.showMessageDialog(this, "Hospital Registered Successfully!");
+    }//GEN-LAST:event_registerHospitalActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -4,6 +4,7 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+import medibridge_clg_project69.Hospital_Registration;
 
 /**
  *
@@ -17,6 +18,14 @@ public class Owner_Panel extends javax.swing.JPanel {
     public Owner_Panel() {
         initComponents();
     }
+
+public void saveOwnerInfo() {
+    Hospital_Registration.hospital.setAdminName(nameAdmin.getText());
+    Hospital_Registration.hospital.setDesignation(desigAdmin.getText());
+    Hospital_Registration.hospital.setAdminContactNumber(contactAdmin.getText());
+    Hospital_Registration.hospital.setAdminEmail(emailAdmin.getText());
+    Hospital_Registration.hospital.setAadhaarNumber(aadharAdmin.getText());
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

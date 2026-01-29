@@ -1,0 +1,46 @@
+package service;
+
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import db.MongoConnection;
+import model.Hospital;
+import org.bson.Document;
+
+public class HospitalService {
+
+    public static void registerHospital(Hospital hospital) {
+
+        MongoDatabase db = MongoConnection.getDatabase();
+        MongoCollection<Document> col = db.getCollection("hospitals");
+
+        Document doc = new Document()
+                .append("hospitalName", hospital.getHospitalName())
+                .append("registrationNumber", hospital.getRegistrationNumber())
+                .append("hospitalType", hospital.getHospitalType())
+                .append("hospitalCategory", hospital.getHospitalCategory())
+                .append("establishmentDate", hospital.getEstablishmentDate())
+
+                .append("email", hospital.getEmail())
+                .append("contactNumber", hospital.getContactNumber())
+                .append("alternateContactNumber", hospital.getAlternateContactNumber())
+                .append("websiteUrl", hospital.getWebsiteUrl())
+
+                .append("addressLine1", hospital.getAddressLine1())
+                .append("addressLine2", hospital.getAddressLine2())
+                .append("city", hospital.getCity())
+                .append("state", hospital.getState())
+                .append("pinCode", hospital.getPinCode())
+                .append("country", hospital.getCountry())
+
+                .append("adminName", hospital.getAdminName())
+                .append("designation", hospital.getDesignation())
+                .append("adminContactNumber", hospital.getAdminContactNumber())
+                .append("adminEmail", hospital.getAdminEmail())
+                .append("aadhaarNumber", hospital.getAadhaarNumber())
+
+                .append("username", hospital.getUsername())
+                .append("password", hospital.getPassword());
+
+        col.insertOne(doc);
+    }
+}

@@ -4,6 +4,7 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+import medibridge_clg_project69.Hospital_Registration;
 
 /**
  *
@@ -17,6 +18,13 @@ public class Contact_Panel extends javax.swing.JPanel {
     public Contact_Panel() {
         initComponents();
     }
+
+public void saveContactInfo() {
+    Hospital_Registration.hospital.setEmail(emailCon.getText());
+    Hospital_Registration.hospital.setContactNumber(contactCon.getText());
+    Hospital_Registration.hospital.setAlternateContactNumber(acontactCon.getText());
+    Hospital_Registration.hospital.setWebsiteUrl(websiteCon.getText());
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

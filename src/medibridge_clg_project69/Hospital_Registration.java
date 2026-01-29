@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
-
+import model.Hospital;
 /**
  *
  * @author SAHIL PAWAR
@@ -21,6 +21,9 @@ public class Hospital_Registration extends javax.swing.JFrame {
     Address_Panel addressPanel = new Address_Panel();
     Owner_Panel ownerPanel = new Owner_Panel();
     Security_Panel securityPanel = new Security_Panel();
+    
+    //Hospital service db model :
+    public static Hospital hospital = new Hospital();
 
     public Hospital_Registration() {
         initComponents();
@@ -28,7 +31,7 @@ public class Hospital_Registration extends javax.swing.JFrame {
     ContentPanel.setLayout(null);
 
     // Add default panel at startup (so it stays visible first)
-    ContentPanel.add(basicPanel);
+    //ContentPanel.add(basicPanel);
     basicPanel.setBounds(0, 0, ContentPanel.getWidth(), ContentPanel.getHeight());
 
     showPanel(basicPanel); // load default view
@@ -235,28 +238,34 @@ public class Hospital_Registration extends javax.swing.JFrame {
 
     private void BasicInfo_txtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_BasicInfo_txtMouseClicked
         // TODO add your handling code here:
+        //db :
+        
         showPanel(basicPanel);
     }//GEN-LAST:event_BasicInfo_txtMouseClicked
 
     private void Contact_txtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_Contact_txtMouseClicked
         // TODO add your handling code here:
+        basicPanel.saveBasicInfo();
         showPanel(contactPanel);
 
     }//GEN-LAST:event_Contact_txtMouseClicked
 
     private void Address_txtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_Address_txtMouseClicked
         // TODO add your handling code here:
+        contactPanel.saveContactInfo();
         showPanel(addressPanel);
 
     }//GEN-LAST:event_Address_txtMouseClicked
 
     private void Owner_txtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_Owner_txtMouseClicked
         // TODO add your handling code here:
+        addressPanel.saveAddressInfo();
         showPanel(ownerPanel);
     }//GEN-LAST:event_Owner_txtMouseClicked
 
     private void Security_txtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_Security_txtMouseClicked
         // TODO add your handling code here:
+        ownerPanel.saveOwnerInfo();
         showPanel(securityPanel);
     }//GEN-LAST:event_Security_txtMouseClicked
 

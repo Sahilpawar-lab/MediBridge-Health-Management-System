@@ -4,6 +4,8 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+import model.Hospital;
+import medibridge_clg_project69.Hospital_Registration;
 
 /**
  *
@@ -18,6 +20,13 @@ public class BasicInformation_Panel extends javax.swing.JPanel {
         initComponents();
     }
 
+    public void saveBasicInfo() {
+    Hospital_Registration.hospital.setHospitalName(Hname.getText());
+    Hospital_Registration.hospital.setRegistrationNumber(HregNumber.getText());
+    Hospital_Registration.hospital.setHospitalType(Htype.getText());
+    Hospital_Registration.hospital.setHospitalCategory(Hcategory.getText());
+    Hospital_Registration.hospital.setEstablishmentDate(Hestablishment.getText());
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
