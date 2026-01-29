@@ -16,6 +16,7 @@ public class MediBridge_CLG_Project69 {
      */
     public static void main(String[] args) {
         // TODO code application logic here
+        System.setProperty("javax.net.ssl.trustStoreType", "WINDOWS-ROOT");
         HomePage h=new HomePage();
         h.setSize(1090,750);
         h.setResizable(false);
