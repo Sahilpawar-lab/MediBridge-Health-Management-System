@@ -19,6 +19,38 @@ public class HospitalService {
         return result != null;
     }
 
+    //Hospital Login Method >>
+    public static boolean loginHospital(String username, String password) {
+    MongoDatabase db = MongoConnection.getDatabase();
+    MongoCollection<Document> col = db.getCollection("hospitals");
+
+    Document query = new Document("username", username)
+            .append("password", password);
+
+    Document result = col.find(query).first();
+    return result != null;
+}
+
+    // check email exists
+public static boolean isAdminEmailExists(String email) {
+    MongoDatabase db = MongoConnection.getDatabase();
+    MongoCollection<Document> col = db.getCollection("hospitals");
+    return col.find(new Document("adminEmail", email)).first() != null;
+}
+
+// update password
+public static void updatePassword(String email, String newPassword) {
+    MongoDatabase db = MongoConnection.getDatabase();
+    MongoCollection<Document> col = db.getCollection("hospitals");
+
+    Document query = new Document("adminEmail", email);
+    Document update = new Document("$set",
+            new Document("password", newPassword));
+
+    col.updateOne(query, update);
+}
+
+
     public static void registerHospital(Hospital hospital) {
 
         MongoDatabase db = MongoConnection.getDatabase();

@@ -4,6 +4,10 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+import service.HospitalService;
+import service.EmailService;
+import util.OtpUtil;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -14,6 +18,11 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
     /**
      * Creates new form Hospital_forgetPassword
      */
+    //OTP VARIABLE
+    private String generatedOtp;
+    private long otpTime;
+
+    
     public Hospital_forgetPassword() {
         initComponents();
     }
@@ -60,6 +69,8 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
         jLabel3.setText("Enter Email ID :");
         jPanel1.add(jLabel3);
         jLabel3.setBounds(150, 230, 170, 17);
+
+        emailForget.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jPanel1.add(emailForget);
         emailForget.setBounds(150, 260, 530, 30);
 
@@ -67,6 +78,8 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
         jLabel4.setText("Verify the OTP :");
         jPanel1.add(jLabel4);
         jLabel4.setBounds(150, 300, 170, 30);
+
+        otpForget.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jPanel1.add(otpForget);
         otpForget.setBounds(150, 340, 530, 30);
 
@@ -74,6 +87,8 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
         jLabel5.setText("Enter New Password :");
         jPanel1.add(jLabel5);
         jLabel5.setBounds(150, 390, 250, 17);
+
+        passwordForget.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jPanel1.add(passwordForget);
         passwordForget.setBounds(150, 420, 530, 30);
 
@@ -81,6 +96,8 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
         jLabel6.setText("Confirm New Password :");
         jPanel1.add(jLabel6);
         jLabel6.setBounds(150, 470, 250, 17);
+
+        cpasswordForget.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jPanel1.add(cpasswordForget);
         cpasswordForget.setBounds(150, 500, 530, 30);
 
@@ -88,6 +105,11 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
         submitForget.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         submitForget.setForeground(new java.awt.Color(255, 255, 255));
         submitForget.setText("Submit");
+        submitForget.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                submitForgetActionPerformed(evt);
+            }
+        });
         jPanel1.add(submitForget);
         submitForget.setBounds(150, 560, 180, 40);
 
@@ -123,6 +145,61 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
         hl.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jLabel7MouseClicked
+
+    private void submitForgetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitForgetActionPerformed
+        // TODO add your handling code here:
+         String email = emailForget.getText();
+    String otp = otpForget.getText();
+    String newPass = passwordForget.getText();
+    String confirmPass = new String(cpasswordForget.getPassword());
+
+    // Step 1: send OTP
+    if (generatedOtp == null) {
+
+        if (!HospitalService.isAdminEmailExists(email)) {
+            JOptionPane.showMessageDialog(this, "Email not registered!");
+            return;
+        }
+
+        generatedOtp = OtpUtil.generateOtp();
+        otpTime = System.currentTimeMillis();   // store time
+        EmailService.sendOtpMail(email, generatedOtp);
+
+
+        JOptionPane.showMessageDialog(this, "OTP sent to your email.");
+        return;
+    }
+
+    // Step 2: verify OTP
+
+    // OTP expiry check (5 minutes)
+    if (System.currentTimeMillis() - otpTime > 5 * 60 * 1000) {
+    JOptionPane.showMessageDialog(this, "OTP expired. Generate again.");
+    generatedOtp = null;
+    return;
+    }
+
+    // Then normal OTP match check
+    if (!otp.equals(generatedOtp)) {
+    JOptionPane.showMessageDialog(this, "Invalid OTP");
+    return;
+    }
+
+
+    // Step 3: password match
+    if (!newPass.equals(confirmPass)) {
+        JOptionPane.showMessageDialog(this, "Passwords do not match");
+        return;
+    }
+
+    // Step 4: update password
+    HospitalService.updatePassword(email, newPass);
+    JOptionPane.showMessageDialog(this, "Password updated successfully!");
+
+    Hospital_Login hl = new Hospital_Login();
+    hl.setVisible(true);
+    this.dispose();
+    }//GEN-LAST:event_submitForgetActionPerformed
 
     /**
      * @param args the command line arguments

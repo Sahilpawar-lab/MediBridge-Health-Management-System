@@ -6,6 +6,14 @@
 package medibridge_clg_project69;
 
 import javax.swing.table.DefaultTableModel;
+import model.Patient;
+import service.PatientService;
+import java.util.List;
+import service.EmailService;
+import service.HospitalService;
+import util.SessionManager;
+import javax.swing.JOptionPane;
+
 
 /**
  *
@@ -25,6 +33,9 @@ public class H_PatientPanel extends javax.swing.JPanel {
 
     public H_PatientPanel() {
         initComponents();
+        //load table data>>
+        loadPatientsIntoTable();
+
         //Constructor :
          TableActionEvent event=new TableActionEvent() {
             @Override
@@ -42,13 +53,58 @@ public class H_PatientPanel extends javax.swing.JPanel {
             }
 
             @Override
-            public void DeleteDPR(int row) {
-                if(patientManagementTable.isEditing()){
-                    patientManagementTable.getCellEditor().stopCellEditing();
-                }
-                DefaultTableModel model=(DefaultTableModel) patientManagementTable.getModel();
-                model.removeRow(row);
-            }
+   public void DeleteDPR(int row) {
+
+    if(patientManagementTable.isEditing()){
+        patientManagementTable.getCellEditor().stopCellEditing();
+    }
+
+    DefaultTableModel model = (DefaultTableModel) patientManagementTable.getModel();
+    String patientId = model.getValueAt(row, 0).toString();
+
+    // Step 1: Confirm
+    int choice = JOptionPane.showConfirmDialog(
+        null,
+        "Are you sure you want to delete this patient?",
+        "Confirm Delete",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (choice != JOptionPane.YES_OPTION) return;
+
+    // Step 2: Ask hospital password
+    String password = JOptionPane.showInputDialog(
+        null,
+        "Enter Hospital Admin Password:",
+        "Security Check",
+        JOptionPane.WARNING_MESSAGE
+    );
+
+    if (password == null || password.isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Deletion cancelled");
+        return;
+    }
+
+    // Step 3: Verify hospital
+    String hospitalUsername = SessionManager.getHospitalUsername();
+    boolean verified = HospitalService.loginHospital(hospitalUsername, password);
+
+    if (!verified) {
+        JOptionPane.showMessageDialog(null, "Invalid password!");
+        return;
+    }
+
+    // Step 4: Delete from DB
+    boolean deleted = PatientService.deletePatientById(patientId);
+
+    if (deleted) {
+        model.removeRow(row);
+        JOptionPane.showMessageDialog(null, "Patient deleted successfully");
+    } else {
+        JOptionPane.showMessageDialog(null, "Failed to delete patient");
+    }
+    }
+
         };
                 
         patientManagementTable.getColumnModel().getColumn(7).setCellRenderer(new TableActionCellRender());
@@ -68,6 +124,29 @@ public class H_PatientPanel extends javax.swing.JPanel {
         activeBtn.setBackground(BTN_ACTIVE_BG);
         activeBtn.setForeground(BTN_ACTIVE_FG);
     }
+
+    //Load users data in table >>
+    private void loadPatientsIntoTable() {
+
+    DefaultTableModel model = (DefaultTableModel) patientManagementTable.getModel();
+    model.setRowCount(0); // clear table
+
+    List<Patient> patients = PatientService.getAllPatients();
+
+    for (Patient p : patients) {
+        Object[] row = {
+            p.getPatientId(),
+            p.getFullName(),
+            p.getAadhaar(),
+            p.getDob(),
+            p.getGender(),
+            p.getContact(),
+            "Yes",
+            "Actions"
+        };
+        model.addRow(row);
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

@@ -4,6 +4,9 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+import service.HospitalService;
+import javax.swing.JOptionPane;
+import util.SessionManager;
 
 /**
  *
@@ -58,6 +61,10 @@ public class Hospital_Login extends javax.swing.JFrame {
 
         jLabel5.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel5.setText("Password");
+
+        hospitalID.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+
+        hospitalPass.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
 
         hospitalLogin.setBackground(new java.awt.Color(0, 102, 204));
         hospitalLogin.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
@@ -198,11 +205,33 @@ public class Hospital_Login extends javax.swing.JFrame {
 
     private void hospitalLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hospitalLoginActionPerformed
         // TODO add your handling code here:
-        Hospital_Dashboard hd=new Hospital_Dashboard();
+        String username = hospitalID.getText();
+    String password = new String(hospitalPass.getPassword());
+
+    // 1. Empty validation
+    if (username.trim().isEmpty() || password.trim().isEmpty()) {
+        JOptionPane.showMessageDialog(this, 
+            "Please enter Hospital ID and Password");
+        return;
+    }
+
+    // 2. DB authentication
+    if (HospitalService.loginHospital(username, password)) {
+         SessionManager.setHospitalUsername(username); 
+        JOptionPane.showMessageDialog(this, "Login Successful!");
+
+        Hospital_Dashboard hd = new Hospital_Dashboard();
         hd.setSize(1900,1100);
         hd.setResizable(false);
         hd.setVisible(true);
         this.dispose();
+
+    } else {
+        JOptionPane.showMessageDialog(this, 
+            "Invalid Hospital ID or Password", 
+            "Login Failed", 
+            JOptionPane.ERROR_MESSAGE);
+    }
     }//GEN-LAST:event_hospitalLoginActionPerformed
 
     /**

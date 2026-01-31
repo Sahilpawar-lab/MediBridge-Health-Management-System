@@ -4,6 +4,11 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+import model.Doctor;
+import service.DoctorService;
+import javax.swing.JOptionPane;
+import service.EmailService;
+
 
 /**
  *
@@ -34,35 +39,35 @@ public class DoctorRegistration extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        drappartment = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
+        drspecialization = new javax.swing.JTextField();
+        drqualification = new javax.swing.JTextField();
         jLabel8 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        drlicencenumber = new javax.swing.JTextField();
         jLabel9 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
+        drcontact = new javax.swing.JTextField();
         jLabel10 = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
-        jTextField6 = new javax.swing.JTextField();
-        jTextField7 = new javax.swing.JTextField();
+        dremail = new javax.swing.JTextField();
+        drhrs = new javax.swing.JTextField();
         jLabel14 = new javax.swing.JLabel();
-        jTextField8 = new javax.swing.JTextField();
+        drfullname = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
         jLabel16 = new javax.swing.JLabel();
         jLabel17 = new javax.swing.JLabel();
         jLabel18 = new javax.swing.JLabel();
-        jTextField9 = new javax.swing.JTextField();
-        jTextField10 = new javax.swing.JTextField();
+        drID = new javax.swing.JTextField();
+        drTempPass = new javax.swing.JTextField();
         jLabel19 = new javax.swing.JLabel();
         jLabel20 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
+        resetform = new javax.swing.JButton();
+        backtodash = new javax.swing.JButton();
+        RegisterDr = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Doctor Registration -by MediBridge");
@@ -112,8 +117,8 @@ public class DoctorRegistration extends javax.swing.JFrame {
         jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-user-28.png"))); // NOI18N
         jLabel4.setText("Doctor Full Name *");
 
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField1.setToolTipText("Emergency Department");
+        drappartment.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drappartment.setToolTipText("Emergency Department");
 
         jLabel5.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-graduation-cap-28.png"))); // NOI18N
@@ -123,25 +128,25 @@ public class DoctorRegistration extends javax.swing.JFrame {
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-graduation-cap-28.png"))); // NOI18N
         jLabel7.setText("Qualification *");
 
-        jTextField2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField2.setToolTipText("Eg.., Cardiology");
+        drspecialization.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drspecialization.setToolTipText("Eg.., Cardiology");
 
-        jTextField3.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField3.setToolTipText("Eg.., MBBS , MD");
+        drqualification.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drqualification.setToolTipText("Eg.., MBBS , MD");
 
         jLabel8.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-document-28.png"))); // NOI18N
         jLabel8.setText("Registration / License Number *");
 
-        jTextField4.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField4.setToolTipText("Enter license Number");
+        drlicencenumber.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drlicencenumber.setToolTipText("Enter license Number");
 
         jLabel9.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-phone-28.png"))); // NOI18N
         jLabel9.setText("Contact Number *");
 
-        jTextField5.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField5.setToolTipText("Enter Contact number");
+        drcontact.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drcontact.setToolTipText("Enter Contact number");
 
         jLabel10.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel10.setText("Professional Information");
@@ -158,18 +163,18 @@ public class DoctorRegistration extends javax.swing.JFrame {
         jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-clock-28.png"))); // NOI18N
         jLabel13.setText("Visiting Hours / Available Time Slots *");
 
-        jTextField6.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField6.setToolTipText("Enter Email Address");
+        dremail.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        dremail.setToolTipText("Enter Email Address");
 
-        jTextField7.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField7.setToolTipText("Eg.., Mon-Fri  9:00Am - 5:00PM");
+        drhrs.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drhrs.setToolTipText("Eg.., Mon-Fri  9:00Am - 5:00PM");
 
         jLabel14.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-building-28.png"))); // NOI18N
         jLabel14.setText("Assigned Department *");
 
-        jTextField8.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField8.setToolTipText("Enter Full Name");
+        drfullname.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drfullname.setToolTipText("Enter Full Name");
 
         jPanel3.setBackground(new java.awt.Color(240, 247, 255));
 
@@ -187,11 +192,11 @@ public class DoctorRegistration extends javax.swing.JFrame {
         jLabel18.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel18.setText("Temporary Password");
 
-        jTextField9.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField9.setToolTipText("");
+        drID.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drID.setToolTipText("");
 
-        jTextField10.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField10.setToolTipText("");
+        drTempPass.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drTempPass.setToolTipText("");
 
         jLabel19.setBackground(new java.awt.Color(255, 153, 153));
         jLabel19.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
@@ -219,11 +224,11 @@ public class DoctorRegistration extends javax.swing.JFrame {
                         .addGap(33, 33, 33)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel17)
-                            .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(drID, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel18)
-                            .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(drTempPass, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel19))
                         .addGap(54, 54, 54))))
         );
@@ -240,8 +245,8 @@ public class DoctorRegistration extends javax.swing.JFrame {
                     .addComponent(jLabel18))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(drID, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(drTempPass, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel19)
                 .addContainerGap(27, Short.MAX_VALUE))
@@ -251,18 +256,23 @@ public class DoctorRegistration extends javax.swing.JFrame {
         jLabel20.setForeground(new java.awt.Color(153, 153, 255));
         jLabel20.setText("____________________________________________________________________________________________________________________________________________________________");
 
-        jButton1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(102, 102, 102));
-        jButton1.setText("Reset Form");
+        resetform.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        resetform.setForeground(new java.awt.Color(102, 102, 102));
+        resetform.setText("Reset Form");
 
-        jButton2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(102, 102, 102));
-        jButton2.setText("Cancel / Back to Dashboard");
+        backtodash.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        backtodash.setForeground(new java.awt.Color(102, 102, 102));
+        backtodash.setText("Cancel / Back to Dashboard");
 
-        jButton3.setBackground(new java.awt.Color(0, 0, 255));
-        jButton3.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton3.setForeground(new java.awt.Color(255, 255, 255));
-        jButton3.setText("Register Doctor");
+        RegisterDr.setBackground(new java.awt.Color(0, 0, 255));
+        RegisterDr.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        RegisterDr.setForeground(new java.awt.Color(255, 255, 255));
+        RegisterDr.setText("Register Doctor");
+        RegisterDr.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                RegisterDrActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -285,29 +295,29 @@ public class DoctorRegistration extends javax.swing.JFrame {
                             .addComponent(jLabel4)
                             .addComponent(jLabel2)
                             .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 1101, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 1084, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(drappartment, javax.swing.GroupLayout.PREFERRED_SIZE, 1084, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel5)
-                                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(drspecialization, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel8)
-                                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(drlicencenumber, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(33, 33, 33)
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(drqualification, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel7)
                                     .addComponent(jLabel9)
-                                    .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                    .addComponent(drcontact, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addContainerGap(24, Short.MAX_VALUE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(dremail, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(drhrs, javax.swing.GroupLayout.PREFERRED_SIZE, 525, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(39, 39, 39))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, 1084, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 1084, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(drfullname, javax.swing.GroupLayout.PREFERRED_SIZE, 1084, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(0, 0, Short.MAX_VALUE))))
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(20, 20, 20)
@@ -315,11 +325,11 @@ public class DoctorRegistration extends javax.swing.JFrame {
                 .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jButton2)
+                .addComponent(backtodash)
                 .addGap(18, 18, 18)
-                .addComponent(jButton1)
+                .addComponent(resetform)
                 .addGap(18, 18, 18)
-                .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 197, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(RegisterDr, javax.swing.GroupLayout.PREFERRED_SIZE, 197, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(41, 41, 41))
         );
         jPanel1Layout.setVerticalGroup(
@@ -333,25 +343,25 @@ public class DoctorRegistration extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel4)
                 .addGap(18, 18, 18)
-                .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(drfullname, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
                     .addComponent(jLabel7))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(drspecialization, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(drqualification, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel8)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(drlicencenumber, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel9)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(drcontact, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(27, 27, 27)
                 .addComponent(jLabel10)
                 .addGap(0, 0, 0)
@@ -362,22 +372,22 @@ public class DoctorRegistration extends javax.swing.JFrame {
                     .addComponent(jLabel13))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(dremail, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(drhrs, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel14)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(drappartment, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(30, 30, 30)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(33, 33, 33)
                 .addComponent(jLabel20)
                 .addGap(35, 35, 35)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(backtodash, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(resetform, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(RegisterDr, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(34, 34, 34))
         );
 
@@ -395,6 +405,86 @@ public class DoctorRegistration extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void RegisterDrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegisterDrActionPerformed
+        // TODO add your handling code here:
+        // 1. Get data from fields
+    String name = drfullname.getText();
+    String spec = drspecialization.getText();
+    String qual = drqualification.getText();
+    String license = drlicencenumber.getText();
+    String contact = drcontact.getText();
+    String email = dremail.getText();
+    String hours = drhrs.getText();
+    String dept = drappartment.getText();
+
+    // 2. Simple validation
+    if(name.isEmpty() || spec.isEmpty() || qual.isEmpty() ||
+       license.isEmpty() || contact.isEmpty() || email.isEmpty() ||
+       hours.isEmpty() || dept.isEmpty()) {
+
+        JOptionPane.showMessageDialog(this, 
+            "All fields are required", 
+            "Error", 
+            JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+
+    // 3. Generate ID & Password
+    String doctorId = DoctorService.generateDoctorId();
+    String tempPass = DoctorService.generateTempPassword();
+
+    // 4. Set into UI
+    drID.setText(doctorId);
+    drTempPass.setText(tempPass);
+
+    // 5. Create Doctor object
+    Doctor d = new Doctor();
+    d.setDoctorId(doctorId);
+    d.setFullName(name);
+    d.setSpecialization(spec);
+    d.setQualification(qual);
+    d.setLicenseNumber(license);
+    d.setContact(contact);
+    d.setEmail(email);
+    d.setVisitingHours(hours);
+    d.setDepartment(dept);
+    d.setTempPassword(tempPass);
+
+    // 6. Save to DB
+    boolean success = DoctorService.registerDoctor(d);
+
+    if(success) {
+    // Send credentials email
+    boolean mailSent = EmailService.sendDoctorCredentials(
+        email, doctorId, tempPass
+    );
+
+    if(mailSent) {
+        JOptionPane.showMessageDialog(this, 
+            "Doctor Registered Successfully!\nCredentials sent to email.",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE);
+    } 
+    else {
+        JOptionPane.showMessageDialog(this, 
+            "Doctor registered but email failed!",
+            "Warning",
+            JOptionPane.WARNING_MESSAGE);
+    }
+
+    this.dispose();
+    new H_DoctorPanel().revalidate();
+
+}
+
+    else {
+        JOptionPane.showMessageDialog(this, 
+            "Failed to register doctor",
+            "Error",
+            JOptionPane.ERROR_MESSAGE);
+    }
+    }//GEN-LAST:event_RegisterDrActionPerformed
 
     /**
      * @param args the command line arguments
@@ -432,9 +522,18 @@ public class DoctorRegistration extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
+    private javax.swing.JButton RegisterDr;
+    private javax.swing.JButton backtodash;
+    private javax.swing.JTextField drID;
+    private javax.swing.JTextField drTempPass;
+    private javax.swing.JTextField drappartment;
+    private javax.swing.JTextField drcontact;
+    private javax.swing.JTextField dremail;
+    private javax.swing.JTextField drfullname;
+    private javax.swing.JTextField drhrs;
+    private javax.swing.JTextField drlicencenumber;
+    private javax.swing.JTextField drqualification;
+    private javax.swing.JTextField drspecialization;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -458,15 +557,6 @@ public class DoctorRegistration extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField10;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
-    private javax.swing.JTextField jTextField9;
+    private javax.swing.JButton resetform;
     // End of variables declaration//GEN-END:variables
 }
