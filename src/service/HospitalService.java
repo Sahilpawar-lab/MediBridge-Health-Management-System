@@ -6,55 +6,88 @@ import db.MongoConnection;
 import model.Hospital;
 import org.bson.Document;
 
-public class HospitalService {
-    
-    // NEW METHOD (add this ABOVE or BELOW registerHospital, anywhere inside class)
-    public static boolean isUsernameExists(String username) {
-        MongoDatabase db = MongoConnection.getDatabase();
-        MongoCollection<Document> col = db.getCollection("hospitals");
+import java.util.ArrayList;
+import java.util.List;
 
-        Document query = new Document("username", username);
-        Document result = col.find(query).first();
+public class HospitalService {
+
+    private static MongoCollection<Document> getCollection() {
+        MongoDatabase db = MongoConnection.getDatabase();
+        return db.getCollection("hospitals");
+    }
+
+    // ==========================
+    // Username Exists Check
+    // ==========================
+    public static boolean isUsernameExists(String username) {
+
+        Document result = getCollection()
+                .find(new Document("username", username))
+                .first();
 
         return result != null;
     }
 
-    //Hospital Login Method >>
+    // ==========================
+    // Hospital Login
+    // ==========================
     public static boolean loginHospital(String username, String password) {
-    MongoDatabase db = MongoConnection.getDatabase();
-    MongoCollection<Document> col = db.getCollection("hospitals");
 
-    Document query = new Document("username", username)
-            .append("password", password);
+        Document result = getCollection()
+                .find(new Document("username", username)
+                        .append("password", password))
+                .first();
 
-    Document result = col.find(query).first();
-    return result != null;
-}
+        return result != null;
+    }
 
-    // check email exists
-public static boolean isAdminEmailExists(String email) {
-    MongoDatabase db = MongoConnection.getDatabase();
-    MongoCollection<Document> col = db.getCollection("hospitals");
-    return col.find(new Document("adminEmail", email)).first() != null;
-}
+    // ==========================
+    // Admin Email Exists
+    // ==========================
+    public static boolean isAdminEmailExists(String email) {
 
-// update password
-public static void updatePassword(String email, String newPassword) {
-    MongoDatabase db = MongoConnection.getDatabase();
-    MongoCollection<Document> col = db.getCollection("hospitals");
+        return getCollection()
+                .find(new Document("adminEmail", email))
+                .first() != null;
+    }
 
-    Document query = new Document("adminEmail", email);
-    Document update = new Document("$set",
-            new Document("password", newPassword));
+    // ==========================
+    // Update Password
+    // ==========================
+    public static void updatePassword(String email, String newPassword) {
 
-    col.updateOne(query, update);
-}
+        getCollection().updateOne(
+                new Document("adminEmail", email),
+                new Document("$set",
+                        new Document("password", newPassword))
+        );
+    }
 
+    // ==========================
+    // Fetch ALL hospitals by name (multi-result search)
+    // ==========================
+    public static List<Document> getHospitalsByName(String hospitalName) {
 
+        return getCollection()
+                .find(new Document("hospitalName", hospitalName))
+                .into(new ArrayList<>());
+    }
+
+    // ==========================
+    // Fetch hospital by UNIQUE username
+    // (Used for precise profile loading)
+    // ==========================
+    public static Document getHospitalByUsername(String username) {
+
+        return getCollection()
+                .find(new Document("username", username))
+                .first();
+    }
+
+    // ==========================
+    // Register Hospital
+    // ==========================
     public static void registerHospital(Hospital hospital) {
-
-        MongoDatabase db = MongoConnection.getDatabase();
-        MongoCollection<Document> col = db.getCollection("hospitals");
 
         Document doc = new Document()
                 .append("hospitalName", hospital.getHospitalName())
@@ -62,28 +95,24 @@ public static void updatePassword(String email, String newPassword) {
                 .append("hospitalType", hospital.getHospitalType())
                 .append("hospitalCategory", hospital.getHospitalCategory())
                 .append("establishmentDate", hospital.getEstablishmentDate())
-
                 .append("email", hospital.getEmail())
                 .append("contactNumber", hospital.getContactNumber())
                 .append("alternateContactNumber", hospital.getAlternateContactNumber())
                 .append("websiteUrl", hospital.getWebsiteUrl())
-
                 .append("addressLine1", hospital.getAddressLine1())
                 .append("addressLine2", hospital.getAddressLine2())
                 .append("city", hospital.getCity())
                 .append("state", hospital.getState())
                 .append("pinCode", hospital.getPinCode())
                 .append("country", hospital.getCountry())
-
                 .append("adminName", hospital.getAdminName())
                 .append("designation", hospital.getDesignation())
                 .append("adminContactNumber", hospital.getAdminContactNumber())
                 .append("adminEmail", hospital.getAdminEmail())
                 .append("aadhaarNumber", hospital.getAadhaarNumber())
-
                 .append("username", hospital.getUsername())
                 .append("password", hospital.getPassword());
 
-        col.insertOne(doc);
+        getCollection().insertOne(doc);
     }
 }

@@ -5,17 +5,105 @@
  */
 package medibridge_clg_project69;
 
+import java.awt.Desktop;
+import java.io.File;
+import java.util.List;
+import org.bson.Document;
+import service.DoctorService;
+import service.MedicalReportService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
  */
 public class P_SearchPanel extends javax.swing.JPanel {
 
+    private java.util.List<org.bson.Document> searchedHospitals;
+
     /**
      * Creates new form P_SearchPanel
      */
     public P_SearchPanel() {
         initComponents();
+        loadPatientSessionData();
+
+        Patient_TableActionEvent viewEvent
+                = new Patient_TableActionEvent() {
+
+            @Override
+            public void onviewRP(int row) {
+
+                if (searchedHospitals == null
+                        || searchedHospitals.isEmpty()) {
+                    return;
+                }
+
+                org.bson.Document selectedHospital
+                        = searchedHospitals.get(row);
+
+                String hospitalUsername
+                        = selectedHospital.getString("username");
+
+                util.SessionManager
+                        .setSearchedHospitalName(hospitalUsername);
+
+                Hospital_Dr_Profile hdp
+                        = new Hospital_Dr_Profile();
+
+                hdp.setLocationRelativeTo(null);
+                hdp.setVisible(true);
+            }
+        };
+        // Apply to Report Table (column 3)
+        HospitalList.getColumnModel().getColumn(3)
+                .setCellRenderer(new Patient_TableActionCellRender());
+        HospitalList.getColumnModel().getColumn(3)
+                .setCellEditor(new Patient_TableActionCellEditor(viewEvent));
+    }
+
+    private void loadPatientSessionData() {
+
+        try {
+
+            String username = SessionManager.getPatientUsername();
+
+            if (username == null) {
+                return;
+            }
+
+            Document patientDoc
+                    = service.PatientService.getPatientByUsername(username);
+
+            if (patientDoc != null) {
+
+                String fullName = patientDoc.getString("fullName");
+                String aadhaar = patientDoc.getString("aadhaar");
+
+                // Mask Aadhaar
+                String maskedAadhaar
+                        = "XXXX-XXXX-" + aadhaar.substring(aadhaar.length() - 4);
+
+                patientName.setText("Welcome, " + fullName);
+                patientsAadharNumber.setText(maskedAadhaar);
+
+                // If you want Patient ID also:
+                patientID.setText("Patient ID: " + username);
+            }
+
+            // Set current date time
+            java.time.format.DateTimeFormatter formatter
+                    = java.time.format.DateTimeFormatter
+                            .ofPattern("dd MMM yyyy, hh:mm a");
+
+            String now
+                    = java.time.LocalDateTime.now().format(formatter);
+
+            datetimeTxt.setText(now);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -29,14 +117,18 @@ public class P_SearchPanel extends javax.swing.JPanel {
 
         jPanel1 = new javax.swing.JPanel();
         patientName = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
+        patientID = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         datetimeTxt = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jButton2 = new javax.swing.JButton();
+        searchhName = new javax.swing.JTextField();
+        searchHospital = new javax.swing.JButton();
+        patientsAadharNumber = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        HospitalList = new javax.swing.JTable();
+        jLabel6 = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(249, 250, 251));
 
@@ -45,10 +137,10 @@ public class P_SearchPanel extends javax.swing.JPanel {
         patientName.setFont(new java.awt.Font("Verdana", 1, 24)); // NOI18N
         patientName.setText("Welcome, Sahil Pawar");
 
-        jLabel1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(102, 102, 102));
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-shield-25 (1).png"))); // NOI18N
-        jLabel1.setText("Patient ID: XXXX-XXXX-8765");
+        patientID.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        patientID.setForeground(new java.awt.Color(102, 102, 102));
+        patientID.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-shield-25 (1).png"))); // NOI18N
+        patientID.setText("Patient ID:");
 
         jLabel2.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(102, 102, 102));
@@ -68,38 +160,73 @@ public class P_SearchPanel extends javax.swing.JPanel {
         jLabel5.setForeground(new java.awt.Color(102, 102, 102));
         jLabel5.setText("Find hospitals and view their available doctors");
 
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField1.setToolTipText("Search Hospital by name");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
+        searchhName.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        searchhName.setToolTipText("Search Hospital by name");
+        searchhName.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
 
-        jButton2.setBackground(new java.awt.Color(51, 51, 255));
-        jButton2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Search");
-        jButton2.setToolTipText("");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        searchHospital.setBackground(new java.awt.Color(51, 51, 255));
+        searchHospital.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        searchHospital.setForeground(new java.awt.Color(255, 255, 255));
+        searchHospital.setText("Search");
+        searchHospital.setToolTipText("");
+        searchHospital.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                searchHospitalActionPerformed(evt);
             }
         });
+
+        patientsAadharNumber.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        patientsAadharNumber.setForeground(new java.awt.Color(102, 102, 102));
+        patientsAadharNumber.setText("XXXX-XXXX-8765");
+
+        HospitalList.setFont(new java.awt.Font("Verdana", 1, 14)); // NOI18N
+        HospitalList.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Hospital Name", "City", "Contact", "Action"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, true
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        HospitalList.setRowHeight(45);
+        HospitalList.getTableHeader().setReorderingAllowed(false);
+        jScrollPane1.setViewportView(HospitalList);
+        if (HospitalList.getColumnModel().getColumnCount() > 0) {
+            HospitalList.getColumnModel().getColumn(0).setResizable(false);
+            HospitalList.getColumnModel().getColumn(1).setResizable(false);
+            HospitalList.getColumnModel().getColumn(2).setResizable(false);
+            HospitalList.getColumnModel().getColumn(3).setResizable(false);
+        }
+
+        jLabel6.setFont(new java.awt.Font("Verdana", 1, 24)); // NOI18N
+        jLabel6.setText("Hospital List");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 1567, Short.MAX_VALUE)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(48, 48, 48)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 1163, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(65, 65, 65)
-                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(patientName)
-                            .addComponent(jLabel1))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(patientID)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(patientsAadharNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 217, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING)
@@ -109,7 +236,17 @@ public class P_SearchPanel extends javax.swing.JPanel {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel5)
                             .addComponent(jLabel4))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel6)
+                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(jPanel1Layout.createSequentialGroup()
+                                    .addComponent(searchhName, javax.swing.GroupLayout.PREFERRED_SIZE, 1163, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGap(65, 65, 65)
+                                    .addComponent(searchHospital, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addGap(0, 0, Short.MAX_VALUE))))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -119,7 +256,9 @@ public class P_SearchPanel extends javax.swing.JPanel {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(patientName)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel1))
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(patientID)
+                            .addComponent(patientsAadharNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -132,51 +271,94 @@ public class P_SearchPanel extends javax.swing.JPanel {
                 .addComponent(jLabel5)
                 .addGap(33, 33, 33)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, 56, Short.MAX_VALUE))
-                .addGap(1215, 1215, 1215))
+                    .addComponent(searchhName, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(searchHospital, javax.swing.GroupLayout.DEFAULT_SIZE, 56, Short.MAX_VALUE))
+                .addGap(52, 52, 52)
+                .addComponent(jLabel6)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 627, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(488, 488, 488))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1573, Short.MAX_VALUE)
+            .addGap(0, 1579, Short.MAX_VALUE)
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(layout.createSequentialGroup()
-                    .addGap(0, 0, Short.MAX_VALUE)
                     .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(0, 0, Short.MAX_VALUE)))
+                    .addGap(0, 12, Short.MAX_VALUE)))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1504, Short.MAX_VALUE)
+            .addGap(0, 1524, Short.MAX_VALUE)
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(layout.createSequentialGroup()
-                    .addGap(0, 0, Short.MAX_VALUE)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(0, 0, Short.MAX_VALUE)))
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void searchHospitalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchHospitalActionPerformed
         // TODO add your handling code here:
-        Hospital_Dr_Profile hdp=new Hospital_Dr_Profile();
-        hdp.setVisible(true);
-        hdp.setSize(1340, 850);
-    }//GEN-LAST:event_jButton2ActionPerformed
+        String hospitalName = searchhName.getText().trim();
+
+        if (hospitalName.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter hospital name to search.",
+                    "Input Required",
+                    javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        searchedHospitals
+                = service.HospitalService
+                        .getHospitalsByName(hospitalName);
+
+        javax.swing.table.DefaultTableModel model
+                = (javax.swing.table.DefaultTableModel) HospitalList.getModel();
+
+        model.setRowCount(0);
+
+        for (org.bson.Document doc : searchedHospitals) {
+
+            model.addRow(new Object[]{
+                doc.getString("hospitalName"),
+                doc.getString("city"),
+                doc.getString("contactNumber"),
+                "View"
+            });
+        }
+
+        if (searchedHospitals.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "No hospitals found.",
+                    "Info",
+                    javax.swing.JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+    }//GEN-LAST:event_searchHospitalActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTable HospitalList;
     private javax.swing.JLabel datetimeTxt;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel patientID;
     private javax.swing.JLabel patientName;
+    private javax.swing.JLabel patientsAadharNumber;
+    private javax.swing.JButton searchHospital;
+    private javax.swing.JTextField searchhName;
     // End of variables declaration//GEN-END:variables
 }

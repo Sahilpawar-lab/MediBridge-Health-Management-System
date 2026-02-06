@@ -5,6 +5,8 @@
  */
 package medibridge_clg_project69;
 
+import java.util.List;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -16,6 +18,96 @@ public class Hospital_Dr_Profile extends javax.swing.JFrame {
      */
     public Hospital_Dr_Profile() {
         initComponents();
+        setSize(1470, 900);   // Set fixed size here
+        setMinimumSize(new java.awt.Dimension(1470, 900));
+        setLocationRelativeTo(null);
+
+        // Force header to stretch
+        jPanel2.setPreferredSize(new java.awt.Dimension(1470, jPanel2.getPreferredSize().height));
+        loadHospitalData();
+    }
+
+    private void loadHospitalData() {
+
+        try {
+
+            // We now store hospitalUsername in SessionManager
+            String hospitalUsername
+                    = util.SessionManager.getSearchedHospitalName();
+
+            if (hospitalUsername == null || hospitalUsername.isEmpty()) {
+                return;
+            }
+
+            // Fetch hospital using UNIQUE username
+            org.bson.Document hospital
+                    = service.HospitalService
+                            .getHospitalByUsername(hospitalUsername);
+
+            if (hospital == null) {
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "Hospital not found.",
+                        "Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE
+                );
+
+                dispose();
+                return;
+            }
+
+            // ---------------- Set hospital details ----------------
+            hospitalName.setText(
+                    hospital.getString("hospitalName")
+            );
+
+            hospitalPhone.setText(
+                    hospital.getString("contactNumber")
+            );
+
+            String fullAddress
+                    = hospital.getString("addressLine1") + ", "
+                    + hospital.getString("addressLine2") + ", "
+                    + hospital.getString("city") + ", "
+                    + hospital.getString("state") + " - "
+                    + hospital.getString("pinCode");
+
+            hospitalAddress.setText(fullAddress);
+
+            // ---------------- Load doctors precisely ----------------
+            java.util.List<org.bson.Document> doctors
+                    = service.DoctorService
+                            .getDoctorsByHospitalUsername(hospitalUsername);
+
+            javax.swing.table.DefaultTableModel model
+                    = (javax.swing.table.DefaultTableModel) availableDrTable.getModel();
+
+            model.setRowCount(0);
+
+            for (org.bson.Document doc : doctors) {
+
+                model.addRow(new Object[]{
+                    doc.getString("fullName"),
+                    doc.getString("specialization"),
+                    doc.getString("visitingHours"),
+                    doc.getString("contact")
+                });
+            }
+
+            if (doctors.isEmpty()) {
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "No doctors available for this hospital.",
+                        "Information",
+                        javax.swing.JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -121,17 +213,17 @@ public class Hospital_Dr_Profile extends javax.swing.JFrame {
 
         availableDrTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
             },
             new String [] {
-                "Doctor Name", "Specialization", "Visiting Hours", "Contact Number", "Actions"
+                "Doctor Name", "Specialization", "Visiting Hours", "Contact Number"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -147,7 +239,6 @@ public class Hospital_Dr_Profile extends javax.swing.JFrame {
             availableDrTable.getColumnModel().getColumn(1).setResizable(false);
             availableDrTable.getColumnModel().getColumn(2).setResizable(false);
             availableDrTable.getColumnModel().getColumn(3).setResizable(false);
-            availableDrTable.getColumnModel().getColumn(4).setResizable(false);
         }
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);

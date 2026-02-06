@@ -99,8 +99,12 @@ public class DoctorService {
     // Doctor Login
     public static Document loginDoctor(String id, String password) {
 
+
         MongoCollection<Document> collection =
                 MongoConnection.getDatabase().getCollection("doctors");
+
+        MongoCollection<Document> collection
+                = MongoConnection.getDatabase().getCollection("doctors");
 
         return collection.find(
                 Filters.and(
@@ -114,6 +118,8 @@ public class DoctorService {
     public static boolean isDoctorExists(String doctorId) {
         MongoCollection<Document> collection =
                 MongoConnection.getDatabase().getCollection("doctors");
+        MongoCollection<Document> collection
+                = MongoConnection.getDatabase().getCollection("doctors");
 
         return collection.find(
                 Filters.eq("doctorId", doctorId)
@@ -124,6 +130,8 @@ public class DoctorService {
     public static String getDoctorEmail(String doctorId) {
         MongoCollection<Document> collection =
                 MongoConnection.getDatabase().getCollection("doctors");
+        MongoCollection<Document> collection
+                = MongoConnection.getDatabase().getCollection("doctors");
 
         Document doc = collection.find(
                 Filters.eq("doctorId", doctorId)
@@ -137,6 +145,8 @@ public class DoctorService {
 
         MongoCollection<Document> collection =
                 MongoConnection.getDatabase().getCollection("doctors");
+        MongoCollection<Document> collection
+                = MongoConnection.getDatabase().getCollection("doctors");
 
         UpdateResult result = collection.updateOne(
                 Filters.eq("doctorId", doctorId),
@@ -150,9 +160,23 @@ public class DoctorService {
     public static Document getDoctorById(String doctorId) {
         MongoCollection<Document> collection =
                 MongoConnection.getDatabase().getCollection("doctors");
+        MongoCollection<Document> collection
+                = MongoConnection.getDatabase().getCollection("doctors");
 
         return collection.find(
                 Filters.eq("doctorId", doctorId)
         ).first();
     }
+
+    // Get doctors by hospital username (for Patient search flow)
+    public static List<Document> getDoctorsByHospitalUsername(String hospitalUsername) {
+
+        MongoCollection<Document> collection
+                = MongoConnection.getDatabase().getCollection("doctors");
+
+        return collection.find(
+                Filters.eq("hospitalUsername", hospitalUsername)
+        ).into(new ArrayList<>());
+    }
+
 }

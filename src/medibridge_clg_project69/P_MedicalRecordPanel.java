@@ -19,6 +19,10 @@ import org.bson.Document;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
+
+import service.PrescriptionService;
+
+
 /**
  *
  * @author SAHIL PAWAR
@@ -33,11 +37,16 @@ public class P_MedicalRecordPanel extends javax.swing.JPanel {
         //Constructor :>>
         loadPatientSessionData();
         loadMedicalReports();
+<<<<<<< HEAD
+=======
+        loadPrescriptions();
+>>>>>>> 826f6d9 (Initial commit - MediBridge project setup)
 
         // Event for Prescription Table
         Patient_TableActionEvent prescriptionEvent = new Patient_TableActionEvent() {
             @Override
             public void onviewRP(int row) {
+<<<<<<< HEAD
                 JOptionPane.showMessageDialog(
                         null,
                         "Prescription row clicked: " + row,
@@ -57,6 +66,36 @@ public class P_MedicalRecordPanel extends javax.swing.JPanel {
                 List<Document> reports
                         = MedicalReportService.getReportsByAadhaar(aadhaar);
 
+=======
+
+                String aadhaar = SessionManager.getPatientAadhaar();
+
+                List<Document> prescriptions
+                        = PrescriptionService.getPrescriptionsByAadhaar(aadhaar);
+
+                // Because multiple rows per prescription,
+                // we calculate index
+                int prescriptionIndex = row; // simple version
+
+                Document selectedPrescription
+                        = prescriptions.get(prescriptionIndex);
+
+                new P_PrescriptionPreview(selectedPrescription)
+                        .setVisible(true);
+            }
+        };
+
+        Patient_TableActionEvent reportEvent = new Patient_TableActionEvent() {
+            @Override
+            public void onviewRP(int row) {
+                String fileName
+                        = p_ReportHistoryTable.getValueAt(row, 1).toString();
+
+                String aadhaar = SessionManager.getPatientAadhaar();
+                List<Document> reports
+                        = MedicalReportService.getReportsByAadhaar(aadhaar);
+
+>>>>>>> 826f6d9 (Initial commit - MediBridge project setup)
                 String path = reports.get(row).getString("filePath");
 
                 try {
@@ -125,6 +164,39 @@ public class P_MedicalRecordPanel extends javax.swing.JPanel {
             });
         }
     }
+<<<<<<< HEAD
+=======
+
+    private void loadPrescriptions() {
+
+        String aadhaar = SessionManager.getPatientAadhaar();
+
+        List<Document> prescriptions
+                = PrescriptionService.getPrescriptionsByAadhaar(aadhaar);
+
+        DefaultTableModel model
+                = (DefaultTableModel) p_PrescriptionHistoryTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Document doc : prescriptions) {
+
+            List<Document> medicines
+                    = (List<Document>) doc.get("medicines");
+
+            for (Document med : medicines) {
+
+                model.addRow(new Object[]{
+                    doc.getString("doctorName"),
+                    med.getString("name"),
+                    med.getString("dosage") + " (" + med.getString("duration") + ")",
+                    doc.getString("date"),
+                    "View"
+                });
+            }
+        }
+    }
+>>>>>>> 826f6d9 (Initial commit - MediBridge project setup)
 
     /**
      * This method is called from within the constructor to initialize the form.

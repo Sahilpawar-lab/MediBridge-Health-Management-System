@@ -7,6 +7,9 @@ public class SessionManager {
 
     // ---------------- Hospital ----------------
     private static String hospitalUsername;
+    private static String searchedHospitalName;
+    
+    
 
     // ---------------- Doctor ----------------
     private static String doctorId;
@@ -26,6 +29,14 @@ public class SessionManager {
 
     public static String getHospitalUsername() {
         return hospitalUsername;
+    }
+
+    public static void setSearchedHospitalName(String name) {
+        searchedHospitalName = name;
+    }
+
+    public static String getSearchedHospitalName() {
+        return searchedHospitalName;
     }
 
     // ========== Doctor ==========
