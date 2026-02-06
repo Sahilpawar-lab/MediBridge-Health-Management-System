@@ -3,10 +3,21 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-
 package medibridge_clg_project69;
 
+import java.awt.Desktop;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import org.bson.Document;
+import service.MedicalReportService;
+import javax.swing.table.DefaultTableModel;
+import java.util.List;
+import service.ActivityService;
+import service.PrescriptionService;
+import util.SessionManager;
 
 /**
  *
@@ -14,52 +25,181 @@ import javax.swing.JOptionPane;
  */
 public class D_PatientProfile extends javax.swing.JFrame {
 
-    /** Creates new form D_PatientProfile */
-    public D_PatientProfile() {
+    private String patientAadhaar;
+    private List<Document> reportList;
+    private List<Document> prescriptionList;
+    private List<Document> flatMedicineList = new ArrayList<>();
+
+    /**
+     * Creates new form D_PatientProfile
+     */
+    public D_PatientProfile(Document patientDoc) {
         initComponents();
-        
+        loadPatientInfo(patientDoc);
+
+        patientAadhaar = patientDoc.getString("aadhaar");
+        loadPrescriptions();
+        loadMedicalReports();
         // Event for Prescription Table
-   Patient_TableActionEvent DprescriptionEvent = new Patient_TableActionEvent() {
-    @Override
-    public void onviewRP(int row) {
+        Patient_TableActionEvent DprescriptionEvent = new Patient_TableActionEvent() {
+            @Override
+            public void onviewRP(int row) {
+                openPrescription(row);
+            }
+        };
+
+        Patient_TableActionEvent DreportEvent = new Patient_TableActionEvent() {
+            @Override
+            public void onviewRP(int row) {
+                try {
+                    Document doc = reportList.get(row);
+                    String path = doc.getString("filePath");
+
+                    File file = new File(path);
+
+                    if (!file.exists()) {
+                        JOptionPane.showMessageDialog(D_PatientProfile.this,
+                                "File not found on disk");
+                        return;
+                    }
+
+                    Desktop.getDesktop().open(file);
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    JOptionPane.showMessageDialog(D_PatientProfile.this,
+                            "Unable to open report");
+                }
+            }
+
+        };
+
+        // Apply to Prescription Table (column 4)
+        DoctorPatientProfile_PTable.getColumnModel().getColumn(4)
+                .setCellRenderer(new Patient_TableActionCellRender());
+        DoctorPatientProfile_PTable.getColumnModel().getColumn(4)
+                .setCellEditor(new Patient_TableActionCellEditor(DprescriptionEvent));
+
+        // Apply to Report Table (column 3)
+        DoctorPatientProfile_RTable.getColumnModel().getColumn(3)
+                .setCellRenderer(new Patient_TableActionCellRender());
+        DoctorPatientProfile_RTable.getColumnModel().getColumn(3)
+                .setCellEditor(new Patient_TableActionCellEditor(DreportEvent));
+    }
+
+    private void openPrescription(int row) {
+// SAFETY CHECK (must be first)
+        if (row >= flatMedicineList.size()) {
+            JOptionPane.showMessageDialog(this,
+                    "Prescription data not loaded properly");
+            return;
+        }
+
+        ActivityService.incrementReportView(
+                SessionManager.getDoctorId(),
+                jLabel1.getText(), // patient name
+                patientAadhaar
+        );
+        Document rowDoc = flatMedicineList.get(row);
+
+        Document p = (Document) rowDoc.get("prescription");
+        Document m = (Document) rowDoc.get("medicine");
+
+        String message
+                = "Doctor: " + p.getString("doctorName") + "\n"
+                + "Date: " + p.getString("date") + "\n\n"
+                + "Symptoms:\n" + p.getString("symptoms") + "\n\n"
+                + "Diagnosis:\n" + p.getString("diagnosis") + "\n\n"
+                + "Medicine: " + m.getString("name") + "\n"
+                + "Dosage: " + m.getString("dosage") + "\n"
+                + "Duration: " + m.getString("duration") + "\n\n"
+                + "Advice:\n" + p.getString("advice");
+
         JOptionPane.showMessageDialog(
-            null,
-            "Prescription row clicked: " + row,
-            "Prescription",
-            JOptionPane.INFORMATION_MESSAGE
+                D_PatientProfile.this,
+                message,
+                "Prescription Details",
+                JOptionPane.INFORMATION_MESSAGE
         );
     }
-};
 
-Patient_TableActionEvent DreportEvent = new Patient_TableActionEvent() {
-    @Override
-    public void onviewRP(int row) {
-        JOptionPane.showMessageDialog(
-            null,
-            "Report row clicked: " + row,
-            "Medical Report",
-            JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-};
+    private void loadMedicalReports() {
 
-    // Apply to Prescription Table (column 4)
-    DoctorPatientProfile_PTable.getColumnModel().getColumn(4)
-        .setCellRenderer(new Patient_TableActionCellRender());
-    DoctorPatientProfile_PTable.getColumnModel().getColumn(4)
-        .setCellEditor(new Patient_TableActionCellEditor(DprescriptionEvent));
+        reportList
+                = MedicalReportService.getReportsByAadhaar(patientAadhaar);
 
-    // Apply to Report Table (column 3)
-    DoctorPatientProfile_RTable.getColumnModel().getColumn(3)
-        .setCellRenderer(new Patient_TableActionCellRender());
-    DoctorPatientProfile_RTable.getColumnModel().getColumn(3)
-        .setCellEditor(new Patient_TableActionCellEditor(DreportEvent));
+        DefaultTableModel model
+                = (DefaultTableModel) DoctorPatientProfile_RTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Document d : reportList) {
+            model.addRow(new Object[]{
+                d.getString("reportType"),
+                d.getString("fileName"),
+                d.getString("uploadDate"),
+                "View"
+            });
+        }
     }
 
-    /** This method is called from within the constructor to
-     * initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is
-     * always regenerated by the Form Editor.
+    //load precsription to table:
+    private void loadPrescriptions() {
+
+        prescriptionList
+                = PrescriptionService.getPrescriptionsByAadhaar(patientAadhaar);
+
+        DefaultTableModel model
+                = (DefaultTableModel) DoctorPatientProfile_PTable.getModel();
+
+        model.setRowCount(0);
+        flatMedicineList.clear();   // CRITICAL
+
+        for (Document p : prescriptionList) {
+
+            String doctorName = p.getString("doctorName");
+            String date = p.getString("date");
+
+            List<Document> meds
+                    = (List<Document>) p.get("medicines");
+
+            for (Document m : meds) {
+
+                // UI row
+                model.addRow(new Object[]{
+                    doctorName,
+                    m.getString("name"),
+                    m.getString("dosage"),
+                    date,
+                    "View"
+                });
+
+                // LOGIC row (THIS WAS MISSING)
+                Document rowMap = new Document();
+                rowMap.put("prescription", p);
+                rowMap.put("medicine", m);
+                flatMedicineList.add(rowMap);
+            }
+        }
+
+        System.out.println("Flat list size = " + flatMedicineList.size());
+    }
+
+    private D_PatientProfile() {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    private void loadPatientInfo(Document doc) {
+        jLabel1.setText(doc.getString("fullName"));
+        jLabel2.setText(doc.getString("contact"));
+        jLabel3.setText(doc.getString("dob"));
+        jLabel5.setText(doc.getString("email"));
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -81,7 +221,7 @@ Patient_TableActionEvent DreportEvent = new Patient_TableActionEvent() {
         DoctorPatientProfile_RTable = new javax.swing.JTable();
         jButton1 = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Patient Profile for Dr -by MediBridge");
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
@@ -189,7 +329,6 @@ Patient_TableActionEvent DreportEvent = new Patient_TableActionEvent() {
             }
         });
         DoctorPatientProfile_PTable.setRowHeight(50);
-        DoctorPatientProfile_PTable.setShowVerticalLines(false);
         DoctorPatientProfile_PTable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(DoctorPatientProfile_PTable);
         if (DoctorPatientProfile_PTable.getColumnModel().getColumnCount() > 0) {
@@ -224,7 +363,6 @@ Patient_TableActionEvent DreportEvent = new Patient_TableActionEvent() {
             }
         });
         DoctorPatientProfile_RTable.setRowHeight(50);
-        DoctorPatientProfile_RTable.setShowVerticalLines(false);
         DoctorPatientProfile_RTable.getTableHeader().setReorderingAllowed(false);
         jScrollPane2.setViewportView(DoctorPatientProfile_RTable);
         if (DoctorPatientProfile_RTable.getColumnModel().getColumnCount() > 0) {
@@ -296,15 +434,15 @@ Patient_TableActionEvent DreportEvent = new Patient_TableActionEvent() {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-        PrescriptionGenerator pg=new PrescriptionGenerator();
+        PrescriptionGenerator pg = new PrescriptionGenerator(patientAadhaar, jLabel1.getText());
         pg.setVisible(true);
-        pg.setSize(1100,950);
+        pg.setSize(1100, 950);
         pg.setResizable(false);
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-        viewSurgery vsur=new viewSurgery();
+        viewSurgery vsur = new viewSurgery();
         vsur.setSize(980, 950);
         vsur.setVisible(true);
     }//GEN-LAST:event_jButton3ActionPerformed

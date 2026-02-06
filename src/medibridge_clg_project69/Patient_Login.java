@@ -5,6 +5,11 @@
  */
 package medibridge_clg_project69;
 
+import javax.swing.JOptionPane;
+import org.bson.Document;
+import service.PatientService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -158,8 +163,8 @@ public class Patient_Login extends javax.swing.JFrame {
 
     private void jLabel6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel6MouseClicked
         // TODO add your handling code here:
-        HomePage h=new HomePage();
-        h.setSize(1090,750);
+        HomePage h = new HomePage();
+        h.setSize(1090, 750);
         h.setResizable(false);
         h.setVisible(true);
         this.dispose();
@@ -167,8 +172,8 @@ public class Patient_Login extends javax.swing.JFrame {
 
     private void patientForgotActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientForgotActionPerformed
         // TODO add your handling code here:
-        Patient_forgetPassword pf=new Patient_forgetPassword();
-        pf.setSize(780,750);
+        Patient_forgetPassword pf = new Patient_forgetPassword();
+        pf.setSize(780, 750);
         pf.setResizable(false);
         pf.setVisible(true);
         this.dispose();
@@ -176,10 +181,30 @@ public class Patient_Login extends javax.swing.JFrame {
 
     private void patientLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientLoginActionPerformed
         // TODO add your handling code here:
-        Patient_Dashboard pd=new Patient_Dashboard();
-        pd.setSize(1910, 1130);
-        pd.setVisible(true);
-        this.dispose();
+        /**/
+        String username = patientID.getText().trim();
+        String pass = new String(patientPass.getPassword()).trim();
+
+        if (username.isEmpty() || pass.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "All fields required");
+            return;
+        }
+
+        Document doc = PatientService.loginPatient(username, pass);
+
+        if (doc != null) {
+            SessionManager.setPatientUsername(username);
+            SessionManager.setPatientAadhaar(doc.getString("aadhaar"));
+            SessionManager.setPatientName(doc.getString("fullName"));
+
+            Patient_Dashboard pd = new Patient_Dashboard();
+            pd.setVisible(true);
+            this.dispose();
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Invalid username or password");
+        }
+
     }//GEN-LAST:event_patientLoginActionPerformed
 
     /**

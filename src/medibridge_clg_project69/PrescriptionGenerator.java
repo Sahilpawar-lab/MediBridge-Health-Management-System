@@ -5,17 +5,104 @@
  */
 package medibridge_clg_project69;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import org.bson.Document;
+import service.ActivityService;
+import service.PrescriptionService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
  */
 public class PrescriptionGenerator extends javax.swing.JFrame {
 
+    private List<Document> medicineList = new ArrayList<>();
+
     /**
      * Creates new form PrescriptionGenerator
      */
-    public PrescriptionGenerator() {
+    private String patientAadhaar;
+
+    public PrescriptionGenerator(String aadhaar, String patientName) {
         initComponents();
+        this.patientAadhaar = aadhaar;
+        ptname.setText(patientName);
+        currentDate.setText(LocalDate.now().toString());
+
+        saveprescriptiontodb.addActionListener(e -> savePrescription());
+        addnextMedicine.addActionListener(e -> addMedicine());
+
+    }
+
+    private PrescriptionGenerator() {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    private void savePrescription() {
+
+        if (medicineList.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Add at least one medicine");
+            return;
+        }
+
+        Document doc = new Document();
+        doc.put("prescriptionId", "PR-" + System.currentTimeMillis());
+        doc.put("patientAadhaar", patientAadhaar);
+        doc.put("patientName", ptname.getText());
+        doc.put("doctorName", SessionManager.getDoctorName());
+        doc.put("symptoms", symptomtxt.getText());
+        doc.put("diagnosis", diagnosistxt.getText());
+        doc.put("advice", advicenote.getText());
+        doc.put("date", currentDate.getText());
+        doc.put("medicines", medicineList);
+
+        PrescriptionService.savePrescription(doc);
+        ActivityService.incrementPrescription(
+                SessionManager.getDoctorId(),
+                ptname.getText(), // patient name
+                patientAadhaar // patient aadhaar
+        );
+
+        // 🔹 refresh dashboard
+        if (SessionManager.getDashboardPanel() != null) {
+            SessionManager.getDashboardPanel().refreshDashboard();
+        }
+
+        JOptionPane.showMessageDialog(this,
+                "Prescription saved successfully");
+
+        dispose();
+    }
+
+    private void addMedicine() {
+
+        String name = medicinename.getText().trim();
+        String dosage = dosagestxt.getText().trim();
+        String duration = durationtxt.getText().trim();
+
+        if (name.isEmpty() || dosage.isEmpty() || duration.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Fill all medicine fields");
+            return;
+        }
+
+        Document med = new Document();
+        med.put("name", name);
+        med.put("dosage", dosage);
+        med.put("duration", duration);
+
+        medicineList.add(med);   // <-- this is the key line
+
+        System.out.println("Medicines so far: " + medicineList.size());
+
+        medicinename.setText("");
+        dosagestxt.setText("");
+        durationtxt.setText("");
     }
 
     /**
@@ -32,32 +119,32 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
+        currentDate = new javax.swing.JTextField();
+        ptname = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
+        symptomtxt = new javax.swing.JTextArea();
         jLabel7 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTextArea2 = new javax.swing.JTextArea();
+        diagnosistxt = new javax.swing.JTextArea();
         jLabel8 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
+        addnextMedicine = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
-        jTextField4 = new javax.swing.JTextField();
-        jTextField5 = new javax.swing.JTextField();
-        jLabel10 = new javax.swing.JLabel();
+        medicinename = new javax.swing.JTextField();
+        dosagestxt = new javax.swing.JTextField();
+        durationtxt = new javax.swing.JTextField();
+        deleteprecribedmedicine = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
         jScrollPane3 = new javax.swing.JScrollPane();
-        jTextArea3 = new javax.swing.JTextArea();
+        advicenote = new javax.swing.JTextArea();
         jLabel12 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
+        saveprescriptiontodb = new javax.swing.JButton();
         jLabel13 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Prescription Generator -by MediBeidge");
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
@@ -76,13 +163,13 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
         jLabel4.setForeground(new java.awt.Color(102, 102, 102));
         jLabel4.setText("Date");
 
-        jTextField1.setEditable(false);
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField1.setFocusable(false);
+        currentDate.setEditable(false);
+        currentDate.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        currentDate.setFocusable(false);
 
-        jTextField2.setEditable(false);
-        jTextField2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField2.setFocusable(false);
+        ptname.setEditable(false);
+        ptname.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        ptname.setFocusable(false);
 
         jLabel5.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(102, 102, 102));
@@ -92,31 +179,36 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
         jLabel6.setForeground(new java.awt.Color(102, 102, 102));
         jLabel6.setText("Symptoms");
 
-        jTextArea1.setColumns(20);
-        jTextArea1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextArea1.setRows(5);
-        jTextArea1.setToolTipText("\nEnter Patients Symptoms");
-        jScrollPane1.setViewportView(jTextArea1);
+        symptomtxt.setColumns(20);
+        symptomtxt.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        symptomtxt.setRows(5);
+        symptomtxt.setToolTipText("\nEnter Patients Symptoms");
+        jScrollPane1.setViewportView(symptomtxt);
 
         jLabel7.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(102, 102, 102));
         jLabel7.setText("Diagnosis");
 
-        jTextArea2.setColumns(20);
-        jTextArea2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextArea2.setRows(5);
-        jTextArea2.setToolTipText("Enter Diagnosis\n");
-        jScrollPane2.setViewportView(jTextArea2);
+        diagnosistxt.setColumns(20);
+        diagnosistxt.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        diagnosistxt.setRows(5);
+        diagnosistxt.setToolTipText("Enter Diagnosis\n");
+        jScrollPane2.setViewportView(diagnosistxt);
 
         jLabel8.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel8.setForeground(new java.awt.Color(102, 102, 102));
         jLabel8.setText("Prescribed Medicines");
 
-        jButton1.setBackground(new java.awt.Color(21, 93, 252));
-        jButton1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-plus-24.png"))); // NOI18N
-        jButton1.setText("Add Medicine");
+        addnextMedicine.setBackground(new java.awt.Color(21, 93, 252));
+        addnextMedicine.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        addnextMedicine.setForeground(new java.awt.Color(255, 255, 255));
+        addnextMedicine.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-plus-24.png"))); // NOI18N
+        addnextMedicine.setText("Add Medicine");
+        addnextMedicine.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addnextMedicineActionPerformed(evt);
+            }
+        });
 
         jPanel2.setBackground(new java.awt.Color(243, 244, 246));
 
@@ -138,40 +230,45 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
             .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, 26, Short.MAX_VALUE)
         );
 
-        jTextField3.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jTextField3.setToolTipText("Medicine name");
+        medicinename.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        medicinename.setToolTipText("Medicine name");
 
-        jTextField4.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jTextField4.setToolTipText("e.g., 500mg");
-        jTextField4.addActionListener(new java.awt.event.ActionListener() {
+        dosagestxt.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        dosagestxt.setToolTipText("e.g., 500mg");
+        dosagestxt.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField4ActionPerformed(evt);
+                dosagestxtActionPerformed(evt);
             }
         });
 
-        jTextField5.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jTextField5.setToolTipText("e.g., 7 days");
+        durationtxt.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        durationtxt.setToolTipText("e.g., 7 days");
 
-        jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-delete-trash-30.png"))); // NOI18N
+        deleteprecribedmedicine.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-delete-trash-30.png"))); // NOI18N
+        deleteprecribedmedicine.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                deleteprecribedmedicineMouseClicked(evt);
+            }
+        });
 
         jLabel11.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(102, 102, 102));
         jLabel11.setText("Advice / Notes");
 
-        jTextArea3.setColumns(20);
-        jTextArea3.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextArea3.setRows(5);
-        jTextArea3.setToolTipText("Enter additional advice or notes for the patient ...");
-        jScrollPane3.setViewportView(jTextArea3);
+        advicenote.setColumns(20);
+        advicenote.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        advicenote.setRows(5);
+        advicenote.setToolTipText("Enter additional advice or notes for the patient ...");
+        jScrollPane3.setViewportView(advicenote);
 
         jLabel12.setForeground(new java.awt.Color(102, 102, 102));
         jLabel12.setText("____________________________________________________________________________________________________________________________________________________");
 
-        jButton2.setBackground(new java.awt.Color(22, 163, 74));
-        jButton2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-save-25.png"))); // NOI18N
-        jButton2.setText("Save Prescription");
+        saveprescriptiontodb.setBackground(new java.awt.Color(22, 163, 74));
+        saveprescriptiontodb.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        saveprescriptiontodb.setForeground(new java.awt.Color(255, 255, 255));
+        saveprescriptiontodb.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-save-25.png"))); // NOI18N
+        saveprescriptiontodb.setText("Save Prescription");
 
         jLabel13.setForeground(new java.awt.Color(102, 102, 102));
         jLabel13.setText("____________________________________________________________________________________________________________________________________________________");
@@ -193,16 +290,16 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel8)
                                 .addGap(18, 18, Short.MAX_VALUE)
-                                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 199, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(addnextMedicine, javax.swing.GroupLayout.PREFERRED_SIZE, 199, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(jScrollPane2)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel5)
-                                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 485, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(ptname, javax.swing.GroupLayout.PREFERRED_SIZE, 485, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(currentDate, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel4)))
                             .addComponent(jScrollPane3)
                             .addGroup(jPanel1Layout.createSequentialGroup()
@@ -214,7 +311,7 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel14)
-                            .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 239, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(saveprescriptiontodb, javax.swing.GroupLayout.PREFERRED_SIZE, 239, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel12)
                             .addComponent(jLabel13))
                         .addGap(0, 0, Short.MAX_VALUE))
@@ -225,13 +322,13 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
                             .addComponent(jLabel2)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addGap(20, 20, 20)
-                                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(medicinename, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(49, 49, 49)
-                                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(dosagestxt, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(36, 36, 36)
-                                .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(durationtxt, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(74, 74, 74)
-                                .addComponent(jLabel10)))
+                                .addComponent(deleteprecribedmedicine)))
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         jPanel1Layout.setVerticalGroup(
@@ -249,8 +346,8 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
                     .addComponent(jLabel5))
                 .addGap(7, 7, 7)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(ptname, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(currentDate, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -261,17 +358,17 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(20, 20, 20)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(addnextMedicine, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(deleteprecribedmedicine, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(medicinename, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(dosagestxt, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(durationtxt, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel11, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -279,7 +376,7 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel12)
                 .addGap(18, 18, 18)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(saveprescriptiontodb, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(3, 3, 3)
                 .addComponent(jLabel13)
                 .addGap(18, 18, 18)
@@ -304,9 +401,29 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField4ActionPerformed
+    private void dosagestxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dosagestxtActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField4ActionPerformed
+    }//GEN-LAST:event_dosagestxtActionPerformed
+
+    private void addnextMedicineActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addnextMedicineActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_addnextMedicineActionPerformed
+
+    private void deleteprecribedmedicineMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_deleteprecribedmedicineMouseClicked
+        // TODO add your handling code here:
+        int choice = JOptionPane.showConfirmDialog(
+                PrescriptionGenerator.this,
+                "Clear current medicine?",
+                "Confirm",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (choice == JOptionPane.YES_OPTION) {
+            medicinename.setText("");
+            dosagestxt.setText("");
+            durationtxt.setText("");
+        }
+    }//GEN-LAST:event_deleteprecribedmedicineMouseClicked
 
     /**
      * @param args the command line arguments
@@ -344,10 +461,14 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton addnextMedicine;
+    private javax.swing.JTextArea advicenote;
+    private javax.swing.JTextField currentDate;
+    private javax.swing.JLabel deleteprecribedmedicine;
+    private javax.swing.JTextArea diagnosistxt;
+    private javax.swing.JTextField dosagestxt;
+    private javax.swing.JTextField durationtxt;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
@@ -365,13 +486,9 @@ public class PrescriptionGenerator extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JTextArea jTextArea1;
-    private javax.swing.JTextArea jTextArea2;
-    private javax.swing.JTextArea jTextArea3;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
+    private javax.swing.JTextField medicinename;
+    private javax.swing.JTextField ptname;
+    private javax.swing.JButton saveprescriptiontodb;
+    private javax.swing.JTextArea symptomtxt;
     // End of variables declaration//GEN-END:variables
 }

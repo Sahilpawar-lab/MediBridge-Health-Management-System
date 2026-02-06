@@ -5,6 +5,10 @@
  */
 package medibridge_clg_project69;
 
+import javax.swing.JOptionPane;
+import service.DoctorService;
+import util.OtpUtil;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -88,6 +92,11 @@ public class Doctor_forgetPassword extends javax.swing.JFrame {
         dr_submitForget.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         dr_submitForget.setForeground(new java.awt.Color(255, 255, 255));
         dr_submitForget.setText("Submit");
+        dr_submitForget.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                dr_submitForgetActionPerformed(evt);
+            }
+        });
         jPanel1.add(dr_submitForget);
         dr_submitForget.setBounds(150, 560, 180, 40);
 
@@ -104,11 +113,11 @@ public class Doctor_forgetPassword extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 797, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 720, Short.MAX_VALUE)
         );
 
         pack();
@@ -117,12 +126,49 @@ public class Doctor_forgetPassword extends javax.swing.JFrame {
 
     private void jLabel7MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel7MouseClicked
         // TODO add your handling code here:
-         Doctor_Login d1=new Doctor_Login();
-        d1.setSize(725,800);
+        Doctor_Login d1 = new Doctor_Login();
+        d1.setSize(725, 800);
         d1.setResizable(false);
         d1.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jLabel7MouseClicked
+
+    private void dr_submitForgetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dr_submitForgetActionPerformed
+        // TODO add your handling code here:
+        String id = dr_idForget.getText().trim();
+        String otp = dr_otpForget.getText().trim();
+        String pass = dr_passwordForget.getText().trim();
+        String cpass = new String(dr_cpasswordForget.getPassword()).trim();
+
+        if (id.isEmpty() || otp.isEmpty() || pass.isEmpty() || cpass.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "All fields required");
+            return;
+        }
+
+        if (!pass.equals(cpass)) {
+            JOptionPane.showMessageDialog(this, "Passwords do not match");
+            return;
+        }
+
+        if (!DoctorService.isDoctorExists(id)) {
+            JOptionPane.showMessageDialog(this, "Doctor not found");
+            return;
+        }
+
+        if (!OtpUtil.verifyOtp(id, otp)) {
+            JOptionPane.showMessageDialog(this, "Invalid or expired OTP");
+            return;
+        }
+
+        boolean updated = DoctorService.updateDoctorPassword(id, pass);
+
+        if (updated) {
+            JOptionPane.showMessageDialog(this, "Password reset successful");
+            new Doctor_Login().setVisible(true);
+            this.dispose();
+        }
+
+    }//GEN-LAST:event_dr_submitForgetActionPerformed
 
     /**
      * @param args the command line arguments

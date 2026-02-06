@@ -1,13 +1,111 @@
 package util;
 
+import org.bson.Document;
+import medibridge_clg_project69.D_DashboardPanel;
+
 public class SessionManager {
+
+    // ---------------- Hospital ----------------
     private static String hospitalUsername;
 
+    // ---------------- Doctor ----------------
+    private static String doctorId;
+    private static String doctorName;
+    private static String doctorSpecialization;
+    private static Document loggedInDoctor;
+
+    // ---------------- Patient ----------------
+    private static String patientUsername;
+    private static String patientAadhaar;
+    private static String patientName;
+
+    // ========== Hospital ==========
     public static void setHospitalUsername(String username) {
         hospitalUsername = username;
     }
 
     public static String getHospitalUsername() {
         return hospitalUsername;
+    }
+
+    // ========== Doctor ==========
+    public static void setDoctorId(String id) {
+        doctorId = id;
+    }
+
+    public static String getDoctorId() {
+        return doctorId;
+    }
+
+    public static void setDoctorName(String name) {
+        doctorName = name;
+    }
+
+    public static String getDoctorName() {
+        return doctorName;
+    }
+
+    public static void setDoctorSpecialization(String spec) {
+        doctorSpecialization = spec;
+    }
+
+    public static String getDoctorSpecialization() {
+        return doctorSpecialization;
+    }
+
+    public static void setLoggedInDoctor(Document doc) {
+        loggedInDoctor = doc;
+    }
+
+    public static Document getLoggedInDoctor() {
+        return loggedInDoctor;
+    }
+
+    // Dashboard reference
+    private static D_DashboardPanel dashboardPanel;
+
+    public static void setDashboardPanel(D_DashboardPanel panel) {
+        dashboardPanel = panel;
+    }
+
+    public static D_DashboardPanel getDashboardPanel() {
+        return dashboardPanel;
+    }
+
+    // ========== Patient ==========
+    public static void setPatientUsername(String username) {
+        patientUsername = username;
+    }
+
+    public static String getPatientUsername() {
+        return patientUsername;
+    }
+
+    public static void setPatientAadhaar(String aadhaar) {
+        patientAadhaar = aadhaar;
+    }
+
+    public static String getPatientAadhaar() {
+        return patientAadhaar;
+    }
+
+    public static void setPatientName(String name) {
+        patientName = name;
+    }
+
+    public static String getPatientName() {
+        return patientName;
+    }
+
+    // ========== Clear Session ==========
+    public static void clearSession() {
+        hospitalUsername = null;
+        doctorId = null;
+        doctorName = null;
+        doctorSpecialization = null;
+        loggedInDoctor = null;
+        patientUsername = null;
+        patientAadhaar = null;
+        patientName = null;
     }
 }

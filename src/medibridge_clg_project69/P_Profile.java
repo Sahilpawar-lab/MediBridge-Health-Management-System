@@ -5,6 +5,11 @@
  */
 package medibridge_clg_project69;
 
+import javax.swing.JOptionPane;
+import org.bson.Document;
+import service.PatientService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -16,6 +21,33 @@ public class P_Profile extends javax.swing.JPanel {
      */
     public P_Profile() {
         initComponents();
+        loadProfileData();
+    }
+
+    private void loadProfileData() {
+        try {
+            String username = SessionManager.getPatientUsername();
+            Document doc = PatientService.getPatientByUsername(username);
+
+            if (doc != null) {
+                patientName.setText(doc.getString("fullName"));
+                fname.setText(doc.getString("fullName"));
+                aadhar.setText(doc.getString("aadhaar"));
+                email.setText(doc.getString("email"));
+                contact.setText(doc.getString("contact"));
+                econtact.setText(doc.getString("emergencyContact"));
+                dob.setText(doc.getString("dob"));
+                bloodg.setText(doc.getString("bloodGroup"));
+                address.setText(doc.getString("address"));
+
+                patientsAadharNumber.setText(
+                        "XXXX-XXXX-" + doc.getString("aadhaar").substring(8)
+                );
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -30,41 +62,42 @@ public class P_Profile extends javax.swing.JPanel {
         jMenuItem1 = new javax.swing.JMenuItem();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jPanel1 = new javax.swing.JPanel();
+        gender = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        patientName1 = new javax.swing.JLabel();
+        patientName = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
-        jTextField8 = new javax.swing.JTextField();
+        fname = new javax.swing.JTextField();
         jLabel11 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        aadhar = new javax.swing.JTextField();
         jLabel12 = new javax.swing.JLabel();
-        jTextField6 = new javax.swing.JTextField();
+        email = new javax.swing.JTextField();
         jLabel13 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        contact = new javax.swing.JTextField();
         jLabel14 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
+        econtact = new javax.swing.JTextField();
         jLabel15 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
+        dob = new javax.swing.JTextField();
         jLabel16 = new javax.swing.JLabel();
         jComboBox1 = new javax.swing.JComboBox<>();
         jLabel21 = new javax.swing.JLabel();
-        jTextField11 = new javax.swing.JTextField();
+        bloodg = new javax.swing.JTextField();
         jLabel17 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        address = new javax.swing.JTextField();
+        jLabel1 = new javax.swing.JLabel();
+        patientsAadharNumber = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel18 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
         jLabel20 = new javax.swing.JLabel();
         jLabel22 = new javax.swing.JLabel();
-        jTextField7 = new javax.swing.JTextField();
+        currentpass = new javax.swing.JTextField();
         jLabel23 = new javax.swing.JLabel();
-        jTextField9 = new javax.swing.JTextField();
+        newpass = new javax.swing.JTextField();
         jLabel24 = new javax.swing.JLabel();
-        jTextField10 = new javax.swing.JTextField();
-        jButton2 = new javax.swing.JButton();
+        confirmnewpass = new javax.swing.JTextField();
+        changePass = new javax.swing.JButton();
 
         jMenuItem1.setText("jMenuItem1");
 
@@ -77,17 +110,12 @@ public class P_Profile extends javax.swing.JPanel {
         jLabel5.setForeground(new java.awt.Color(102, 102, 102));
         jLabel5.setText("View and manage your personal information");
 
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+        gender.setBackground(new java.awt.Color(255, 255, 255));
 
         jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-test-account-100 (1).png"))); // NOI18N
 
-        jLabel7.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jLabel7.setForeground(new java.awt.Color(102, 102, 102));
-        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-shield-25 (1).png"))); // NOI18N
-        jLabel7.setText("Aadhar ID: XXXX-XXXX-8765");
-
-        patientName1.setFont(new java.awt.Font("Verdana", 1, 24)); // NOI18N
-        patientName1.setText("Sahil Pawar");
+        patientName.setFont(new java.awt.Font("Verdana", 1, 24)); // NOI18N
+        patientName.setText("Sahil Pawar");
 
         jLabel8.setForeground(new java.awt.Color(204, 204, 204));
         jLabel8.setText("____________________________________________________________________________________________________________________________________________________________");
@@ -99,49 +127,49 @@ public class P_Profile extends javax.swing.JPanel {
         jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-user-28.png"))); // NOI18N
         jLabel10.setText("Full Name *");
 
-        jTextField8.setEditable(false);
-        jTextField8.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField8.setToolTipText("");
+        fname.setEditable(false);
+        fname.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        fname.setToolTipText("");
 
         jLabel11.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-document-28.png"))); // NOI18N
         jLabel11.setText("Aadhaar Number (12-digit) *");
 
-        jTextField2.setEditable(false);
-        jTextField2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField2.setToolTipText("");
+        aadhar.setEditable(false);
+        aadhar.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        aadhar.setToolTipText("");
 
         jLabel12.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-email-28 (1).png"))); // NOI18N
         jLabel12.setText("Email Address *");
 
-        jTextField6.setEditable(false);
-        jTextField6.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField6.setToolTipText("");
+        email.setEditable(false);
+        email.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        email.setToolTipText("");
 
         jLabel13.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-phone-28.png"))); // NOI18N
         jLabel13.setText("Contact Number *");
 
-        jTextField4.setEditable(false);
-        jTextField4.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField4.setToolTipText("");
+        contact.setEditable(false);
+        contact.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        contact.setToolTipText("");
 
         jLabel14.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-phone-28.png"))); // NOI18N
         jLabel14.setText("Emergency Contact Number *");
 
-        jTextField5.setEditable(false);
-        jTextField5.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField5.setToolTipText("");
+        econtact.setEditable(false);
+        econtact.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        econtact.setToolTipText("");
 
         jLabel15.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel15.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-calendar-28.png"))); // NOI18N
         jLabel15.setText("Date of Birth *");
 
-        jTextField3.setEditable(false);
-        jTextField3.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField3.setToolTipText("");
+        dob.setEditable(false);
+        dob.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        dob.setToolTipText("");
 
         jLabel16.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-gender-28.png"))); // NOI18N
@@ -155,77 +183,91 @@ public class P_Profile extends javax.swing.JPanel {
         jLabel21.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-blood-28.png"))); // NOI18N
         jLabel21.setText("Blood Group *");
 
-        jTextField11.setEditable(false);
-        jTextField11.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField11.setToolTipText("");
+        bloodg.setEditable(false);
+        bloodg.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        bloodg.setToolTipText("");
 
         jLabel17.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/dr_pt_Registartion_Icons/icons8-location-28.png"))); // NOI18N
         jLabel17.setText("Residential Address *");
 
-        jTextField1.setEditable(false);
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField1.setToolTipText("");
+        address.setEditable(false);
+        address.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        address.setToolTipText("");
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+        jLabel1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(102, 102, 102));
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-shield-25 (1).png"))); // NOI18N
+        jLabel1.setText("Patient ID: ");
+
+        patientsAadharNumber.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        patientsAadharNumber.setForeground(new java.awt.Color(102, 102, 102));
+        patientsAadharNumber.setText("XXXX-XXXX-8765");
+
+        javax.swing.GroupLayout genderLayout = new javax.swing.GroupLayout(gender);
+        gender.setLayout(genderLayout);
+        genderLayout.setHorizontalGroup(
+            genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(genderLayout.createSequentialGroup()
+                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(genderLayout.createSequentialGroup()
                         .addGap(43, 43, 43)
                         .addComponent(jLabel6)
                         .addGap(37, 37, 37)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(patientName1)
-                            .addComponent(jLabel7)))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(patientName)
+                            .addGroup(genderLayout.createSequentialGroup()
+                                .addComponent(jLabel1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(patientsAadharNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 217, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                    .addGroup(genderLayout.createSequentialGroup()
                         .addContainerGap()
                         .addComponent(jLabel8))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGroup(genderLayout.createSequentialGroup()
                         .addGap(29, 29, 29)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jTextField1)
+                        .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(address)
                             .addComponent(jLabel10)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(genderLayout.createSequentialGroup()
+                                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel11)
-                                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(aadhar, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel13)
-                                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(contact, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(33, 33, 33)
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(dob, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel15)
                                     .addComponent(jLabel14)
-                                    .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(econtact, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(genderLayout.createSequentialGroup()
+                                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(email, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel12))
                                 .addGap(33, 33, 33)
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel16)
                                     .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)))
                             .addComponent(jLabel17)
-                            .addComponent(jTextField11, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(bloodg, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel21)
                             .addComponent(jLabel9)
-                            .addComponent(jTextField8, javax.swing.GroupLayout.DEFAULT_SIZE, 964, Short.MAX_VALUE))))
+                            .addComponent(fname, javax.swing.GroupLayout.DEFAULT_SIZE, 964, Short.MAX_VALUE))))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
+        genderLayout.setVerticalGroup(
+            genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(genderLayout.createSequentialGroup()
                 .addGap(27, 27, 27)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel6)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGroup(genderLayout.createSequentialGroup()
                         .addGap(23, 23, 23)
-                        .addComponent(patientName1)
+                        .addComponent(patientName)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel7)))
+                        .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(patientsAadharNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addGap(5, 5, 5)
                 .addComponent(jLabel8)
                 .addGap(18, 18, 18)
@@ -233,41 +275,41 @@ public class P_Profile extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel10)
                 .addGap(18, 18, 18)
-                .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(fname, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel11)
                     .addComponent(jLabel15))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(aadhar, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(dob, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(genderLayout.createSequentialGroup()
                         .addComponent(jLabel13)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(contact, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(genderLayout.createSequentialGroup()
                         .addComponent(jLabel14)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(econtact, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel16)
                     .addComponent(jLabel12))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(genderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(email, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jComboBox1))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel21)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField11, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(bloodg, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel17)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(address, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(67, Short.MAX_VALUE))
         );
 
@@ -287,25 +329,30 @@ public class P_Profile extends javax.swing.JPanel {
         jLabel22.setForeground(new java.awt.Color(102, 102, 102));
         jLabel22.setText("Current Password");
 
-        jTextField7.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        currentpass.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
         jLabel23.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jLabel23.setForeground(new java.awt.Color(102, 102, 102));
         jLabel23.setText("New Password");
 
-        jTextField9.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        newpass.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
         jLabel24.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jLabel24.setForeground(new java.awt.Color(102, 102, 102));
         jLabel24.setText("Confirm New Password");
 
-        jTextField10.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        confirmnewpass.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
-        jButton2.setBackground(new java.awt.Color(0, 204, 0));
-        jButton2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Change Password");
-        jButton2.setFocusable(false);
+        changePass.setBackground(new java.awt.Color(0, 204, 0));
+        changePass.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        changePass.setForeground(new java.awt.Color(255, 255, 255));
+        changePass.setText("Change Password");
+        changePass.setFocusable(false);
+        changePass.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                changePassActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -316,14 +363,14 @@ public class P_Profile extends javax.swing.JPanel {
                 .addGap(30, 30, 30)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel24)
-                    .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(confirmnewpass, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(changePass, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(newpass, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel23)
                     .addComponent(jLabel22)
                     .addComponent(jLabel18)
                     .addComponent(jLabel19)
-                    .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(currentpass, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -338,17 +385,17 @@ public class P_Profile extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel22)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(currentpass, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel23)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(newpass, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel24)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(confirmnewpass, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 28, Short.MAX_VALUE)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(changePass, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(60, 60, 60))
         );
 
@@ -364,7 +411,7 @@ public class P_Profile extends javax.swing.JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 1019, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(gender, javax.swing.GroupLayout.PREFERRED_SIZE, 1019, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(21, 21, 21)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 384, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 18, Short.MAX_VALUE))
@@ -379,15 +426,64 @@ public class P_Profile extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(gender, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(137, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void changePassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_changePassActionPerformed
+        // TODO add your handling code here:
+        String current = currentpass.getText().trim();
+        String newP = newpass.getText().trim();
+        String confirm = confirmnewpass.getText().trim();
+
+        if (current.isEmpty() || newP.isEmpty() || confirm.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "All fields required");
+            return;
+        }
+
+        if (!newP.equals(confirm)) {
+            JOptionPane.showMessageDialog(this, "New passwords do not match");
+            return;
+        }
+
+        String username = SessionManager.getPatientUsername();
+        Document doc = PatientService.getPatientByUsername(username);
+
+        if (!doc.getString("tempPassword").equals(current)) {
+            JOptionPane.showMessageDialog(this, "Current password incorrect");
+            return;
+        }
+
+        boolean updated
+                = PatientService.updatePatientPassword(username, newP);
+
+        if (updated) {
+            JOptionPane.showMessageDialog(this, "Password changed successfully");
+            currentpass.setText("");
+            newpass.setText("");
+            confirmnewpass.setText("");
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to update password");
+        }
+    }//GEN-LAST:event_changePassActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton2;
+    private javax.swing.JTextField aadhar;
+    private javax.swing.JTextField address;
+    private javax.swing.JTextField bloodg;
+    private javax.swing.JButton changePass;
+    private javax.swing.JTextField confirmnewpass;
+    private javax.swing.JTextField contact;
+    private javax.swing.JTextField currentpass;
+    private javax.swing.JTextField dob;
+    private javax.swing.JTextField econtact;
+    private javax.swing.JTextField email;
+    private javax.swing.JTextField fname;
+    private javax.swing.JPanel gender;
     private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -406,23 +502,12 @@ public class P_Profile extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JMenuItem jMenuItem1;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField10;
-    private javax.swing.JTextField jTextField11;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
-    private javax.swing.JTextField jTextField9;
-    private javax.swing.JLabel patientName1;
+    private javax.swing.JTextField newpass;
+    private javax.swing.JLabel patientName;
+    private javax.swing.JLabel patientsAadharNumber;
     // End of variables declaration//GEN-END:variables
 }

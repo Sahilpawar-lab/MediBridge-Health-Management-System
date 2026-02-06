@@ -5,6 +5,12 @@
  */
 package medibridge_clg_project69;
 
+import javax.swing.JOptionPane;
+import org.bson.Document;
+import service.DoctorService;
+import util.SessionManager;
+import service.ActivityService;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -16,6 +22,7 @@ public class Doctor_Login extends javax.swing.JFrame {
      */
     public Doctor_Login() {
         initComponents();
+        
     }
 
     /**
@@ -157,8 +164,8 @@ public class Doctor_Login extends javax.swing.JFrame {
 
     private void jLabel6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel6MouseClicked
         // TODO add your handling code here:
-        HomePage h=new HomePage();
-        h.setSize(1090,750);
+        HomePage h = new HomePage();
+        h.setSize(1090, 750);
         h.setResizable(false);
         h.setVisible(true);
         this.dispose();
@@ -166,21 +173,48 @@ public class Doctor_Login extends javax.swing.JFrame {
 
     private void doctorForgotActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_doctorForgotActionPerformed
         // TODO add your handling code here:
-         Doctor_forgetPassword drf=new Doctor_forgetPassword();
-         drf.setSize(780,750);
-         drf.setResizable(false);
-         drf.setVisible(true);
-         this.dispose();
-         
+        Doctor_forgetPassword drf = new Doctor_forgetPassword();
+        drf.setSize(780, 750);
+        drf.setResizable(false);
+        drf.setVisible(true);
+        this.dispose();
+
     }//GEN-LAST:event_doctorForgotActionPerformed
 
     private void doctorLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_doctorLoginActionPerformed
         // TODO add your handling code here:
-        Doctor_Dashboard drd=new Doctor_Dashboard();
-        drd.setSize(1900,1100);
-        drd.setResizable(false);
-        drd.setVisible(true);
-        this.dispose();
+        String id = doctorID.getText().trim();
+        String pass = new String(doctorPass.getPassword()).trim();
+
+        if (id.isEmpty() || pass.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "All fields required");
+            return;
+        }
+
+        Document doc = DoctorService.loginDoctor(id, pass);
+
+        if (doc != null) {
+
+            // Set session
+            SessionManager.setDoctorId(doc.getString("doctorId"));
+            SessionManager.setDoctorName(doc.getString("fullName"));
+            SessionManager.setDoctorSpecialization(doc.getString("specialization"));
+            SessionManager.setLoggedInDoctor(doc);
+            ActivityService.initDoctor(
+                    SessionManager.getDoctorId(),
+                    SessionManager.getDoctorName()
+            );
+
+            // Open dashboard
+            Doctor_Dashboard drd = new Doctor_Dashboard();
+            drd.setSize(1900, 1100);
+            drd.setResizable(false);
+            drd.setVisible(true);
+            this.dispose();
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Invalid Doctor ID or Password");
+        }
     }//GEN-LAST:event_doctorLoginActionPerformed
 
     /**

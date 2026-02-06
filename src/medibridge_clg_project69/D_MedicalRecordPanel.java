@@ -16,6 +16,45 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
      */
     public D_MedicalRecordPanel() {
         initComponents();
+        loadDoctorHeader();
+        loadMyPrescriptions();
+
+    }
+
+    private void loadDoctorHeader() {
+        drname.setText("Dr. " + util.SessionManager.getDoctorName());
+        drspecialization.setText(util.SessionManager.getDoctorSpecialization());
+    }
+
+    private void loadMyPrescriptions() {
+
+        javax.swing.table.DefaultTableModel model
+                = (javax.swing.table.DefaultTableModel) drAction_Table.getModel();
+
+        model.setRowCount(0); // clear table
+
+        String myName = util.SessionManager.getDoctorName();
+
+        java.util.List<org.bson.Document> prescriptions
+                = service.PrescriptionService.getPrescriptionsByDoctor(myName);
+
+        for (org.bson.Document p : prescriptions) {
+            model.addRow(new Object[]{
+                p.getString("patientName"),
+                maskAadhaar(p.getString("patientAadhaar")),
+                "Prescription",
+                p.getString("date"),
+                "Dr. " + p.getString("doctorName"),
+                p.getString("diagnosis")
+            });
+        }
+    }
+
+    private String maskAadhaar(String aadhaar) {
+        if (aadhaar == null || aadhaar.length() < 4) {
+            return "XXXX";
+        }
+        return "XXXX-XXXX-" + aadhaar.substring(aadhaar.length() - 4);
     }
 
     /**
@@ -29,13 +68,13 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
 
         jLabel2 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
+        drspecialization = new javax.swing.JLabel();
+        drname = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        drAction_Table = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(249, 250, 251));
         setBorder(javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(204, 204, 204)));
@@ -48,11 +87,11 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
         jLabel4.setForeground(new java.awt.Color(102, 102, 102));
         jLabel4.setText("View all prescriptions and medical reports issued for patients");
 
-        jLabel11.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jLabel11.setText("Cardiologist ");
+        drspecialization.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        drspecialization.setText("Cardiologist ");
 
-        jLabel10.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jLabel10.setText("Dr. Rajesh Kumar ");
+        drname.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drname.setText("Dr. Rajesh Kumar ");
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-dr-60.png"))); // NOI18N
 
@@ -62,7 +101,8 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
         jLabel13.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jLabel13.setText("View all prescriptions and reports issued");
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        drAction_Table.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
+        drAction_Table.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
                 {null, null, null, null, null, null},
@@ -81,16 +121,16 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        jTable1.setRowHeight(50);
-        jTable1.getTableHeader().setReorderingAllowed(false);
-        jScrollPane1.setViewportView(jTable1);
-        if (jTable1.getColumnModel().getColumnCount() > 0) {
-            jTable1.getColumnModel().getColumn(0).setResizable(false);
-            jTable1.getColumnModel().getColumn(1).setResizable(false);
-            jTable1.getColumnModel().getColumn(2).setResizable(false);
-            jTable1.getColumnModel().getColumn(3).setResizable(false);
-            jTable1.getColumnModel().getColumn(4).setResizable(false);
-            jTable1.getColumnModel().getColumn(5).setResizable(false);
+        drAction_Table.setRowHeight(50);
+        drAction_Table.getTableHeader().setReorderingAllowed(false);
+        jScrollPane1.setViewportView(drAction_Table);
+        if (drAction_Table.getColumnModel().getColumnCount() > 0) {
+            drAction_Table.getColumnModel().getColumn(0).setResizable(false);
+            drAction_Table.getColumnModel().getColumn(1).setResizable(false);
+            drAction_Table.getColumnModel().getColumn(2).setResizable(false);
+            drAction_Table.getColumnModel().getColumn(3).setResizable(false);
+            drAction_Table.getColumnModel().getColumn(4).setResizable(false);
+            drAction_Table.getColumnModel().getColumn(5).setResizable(false);
         }
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -111,8 +151,8 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
                                 .addComponent(jLabel2)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 517, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel11)
-                            .addComponent(jLabel10))
+                            .addComponent(drspecialization)
+                            .addComponent(drname))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(64, 64, 64))
@@ -130,12 +170,12 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel2)
-                            .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.TRAILING))
+                            .addComponent(drname, javax.swing.GroupLayout.Alignment.TRAILING))
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(10, 10, 10)
                                 .addComponent(jLabel4))
-                            .addComponent(jLabel11)))
+                            .addComponent(drspecialization)))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(8, 8, 8)
                         .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -151,14 +191,14 @@ public class D_MedicalRecordPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
+    private javax.swing.JTable drAction_Table;
+    private javax.swing.JLabel drname;
+    private javax.swing.JLabel drspecialization;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
 }

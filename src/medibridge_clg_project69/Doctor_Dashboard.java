@@ -5,6 +5,9 @@
  */
 package medibridge_clg_project69;
 
+
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -40,7 +43,15 @@ public class Doctor_Dashboard extends javax.swing.JFrame {
     addMenuEffect(recordsTxt);
     addMenuEffect(settingTxt);
     addLogoutEffect(logoutTxt);
+     
+            SessionManager.setDashboardPanel(dashboardPanelD);
 
+    //info Load into Dashboard 
+    // Inject doctor info ONCE
+    dashboardPanelD.setDoctorInfo(
+        SessionManager.getDoctorName(),
+        SessionManager.getDoctorSpecialization()
+    );
     
     }
 
@@ -310,7 +321,7 @@ private void addLogoutEffect(javax.swing.JLabel label) {
     private void dashboardTxtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_dashboardTxtMouseClicked
         // TODO add your handling code here:
         showPanel(dashboardPanelD);
-        
+         
     }//GEN-LAST:event_dashboardTxtMouseClicked
 
     private void recordsTxtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_recordsTxtMouseClicked

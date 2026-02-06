@@ -5,6 +5,11 @@
  */
 package medibridge_clg_project69;
 
+import javax.swing.JOptionPane;
+import service.EmailService;
+import service.PatientService;
+import util.OtpUtil;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -68,6 +73,11 @@ public class Patient_forgetPassword extends javax.swing.JFrame {
         p_submitForget.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         p_submitForget.setForeground(new java.awt.Color(255, 255, 255));
         p_submitForget.setText("Submit");
+        p_submitForget.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                p_submitForgetActionPerformed(evt);
+            }
+        });
 
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Icons/Back_arrow.png"))); // NOI18N
         jLabel7.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -161,12 +171,66 @@ public class Patient_forgetPassword extends javax.swing.JFrame {
 
     private void jLabel7MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel7MouseClicked
         // TODO add your handling code here:
-       Patient_Login p1=new Patient_Login();
-        p1.setSize(725,800);
+        Patient_Login p1 = new Patient_Login();
+        p1.setSize(725, 800);
         p1.setResizable(false);
         p1.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jLabel7MouseClicked
+
+    private void p_submitForgetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_p_submitForgetActionPerformed
+        // TODO add your handling code here:
+        String username = p_idForget.getText().trim();
+
+        // STEP 1: If OTP not entered yet → SEND OTP
+        if (p_otpForget.getText().trim().isEmpty()) {
+
+            if (username.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Enter Patient ID first");
+                return;
+            }
+
+            if (!PatientService.isPatientExists(username)) {
+                JOptionPane.showMessageDialog(this, "Patient not found");
+                return;
+            }
+
+            String email = PatientService.getPatientEmail(username);
+            String otp = OtpUtil.generateOtp(username);
+            EmailService.sendOtpMail(email, otp);
+
+            JOptionPane.showMessageDialog(this, "OTP sent to your email");
+            return;
+        }
+
+        // STEP 2: Verify + Reset
+        String otp = p_otpForget.getText().trim();
+        String pass = p_passwordForget.getText().trim();
+        String cpass = new String(p_cpasswordForget.getPassword()).trim();
+
+        if (pass.isEmpty() || cpass.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter new password");
+            return;
+        }
+
+        if (!pass.equals(cpass)) {
+            JOptionPane.showMessageDialog(this, "Passwords do not match");
+            return;
+        }
+
+        if (!OtpUtil.verifyOtp(username, otp)) {
+            JOptionPane.showMessageDialog(this, "Invalid or expired OTP");
+            return;
+        }
+
+        boolean updated = PatientService.updatePatientPassword(username, pass);
+
+        if (updated) {
+            JOptionPane.showMessageDialog(this, "Password reset successful");
+            new Patient_Login().setVisible(true);
+            this.dispose();
+        }
+    }//GEN-LAST:event_p_submitForgetActionPerformed
 
     /**
      * @param args the command line arguments

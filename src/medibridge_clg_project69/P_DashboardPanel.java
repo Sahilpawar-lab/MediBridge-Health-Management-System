@@ -5,6 +5,10 @@
  */
 package medibridge_clg_project69;
 
+import org.bson.Document;
+import service.PatientService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -16,7 +20,34 @@ public class P_DashboardPanel extends javax.swing.JPanel {
      */
     public P_DashboardPanel() {
         initComponents();
+         loadPatientData();
     }
+
+    private void loadPatientData() {
+    String username = SessionManager.getPatientUsername();
+
+    Document patient = PatientService.getPatientByUsername(username);
+
+    if (patient != null) {
+        // 1. Patient Name
+        String name = patient.getString("fullName");
+        patientName.setText("Welcome, " + name);
+
+        // 2. Aadhaar (mask)
+        String aadhaar = patient.getString("aadhaar");
+        if (aadhaar != null && aadhaar.length() >= 4) {
+            String masked = "XXXX-XXXX-" + aadhaar.substring(aadhaar.length() - 4);
+            patientsAadharNumber.setText(masked);
+        }
+
+        // 3. Date Time (current)
+        java.time.format.DateTimeFormatter formatter =
+                java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy hh:mm a");
+
+        String now = java.time.LocalDateTime.now().format(formatter);
+        datetimeTxt.setText(now);
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -49,6 +80,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
         jLabel9 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
+        patientsAadharNumber = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(249, 250, 251));
 
@@ -58,7 +90,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
         jLabel1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(102, 102, 102));
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-shield-25 (1).png"))); // NOI18N
-        jLabel1.setText("Patient ID: XXXX-XXXX-8765");
+        jLabel1.setText("Patient ID: ");
 
         jLabel2.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(102, 102, 102));
@@ -220,6 +252,10 @@ public class P_DashboardPanel extends javax.swing.JPanel {
             jTable1.getColumnModel().getColumn(1).setResizable(false);
         }
 
+        patientsAadharNumber.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        patientsAadharNumber.setForeground(new java.awt.Color(102, 102, 102));
+        patientsAadharNumber.setText("XXXX-XXXX-8765");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -247,8 +283,11 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(patientName)
-                            .addComponent(jLabel1))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(patientsAadharNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 217, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 933, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(datetimeTxt, javax.swing.GroupLayout.Alignment.TRAILING))
@@ -262,7 +301,9 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(patientName)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel1))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(patientsAadharNumber, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -307,6 +348,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
     private javax.swing.JLabel patientName;
+    private javax.swing.JLabel patientsAadharNumber;
     private javax.swing.JPanel totalDr;
     private javax.swing.JPanel totalDr1;
     private javax.swing.JPanel totalDr2;

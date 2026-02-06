@@ -5,6 +5,13 @@
  */
 package medibridge_clg_project69;
 
+import java.util.Collections;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import org.bson.Document;
+import service.ActivityService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -17,7 +24,103 @@ public class D_DashboardPanel extends javax.swing.JPanel {
     public D_DashboardPanel() {
         initComponents();
         jScrollPane1.setColumnHeaderView(null);
+        refreshDashboard();   // optional initial load
 
+    }
+
+    private String timeAgo(long time) {
+        long diff = System.currentTimeMillis() - time;
+        long mins = diff / (1000 * 60);
+
+        if (mins < 60) {
+            return mins + " mins ago";
+        }
+
+        long hrs = mins / 60;
+        if (hrs < 24) {
+            return hrs + " hours ago";
+        }
+
+        long days = hrs / 24;
+        return days + " days ago";
+    }
+
+    private void loadRecentActivity(Document stats) {
+
+        DefaultTableModel model
+                = (DefaultTableModel) recentActivityTable.getModel();
+
+        model.setRowCount(0);
+
+        List<Document> list
+                = (List<Document>) stats.get("recentActivities");
+
+        Collections.reverse(list); // latest on top
+
+        for (int i = 0; i < Math.min(list.size(), 10); i++) {
+            Document d = list.get(i);
+
+            model.addRow(new Object[]{
+                d.getString("patientName"),
+                d.getString("aadhaar")
+            });
+        }
+    }
+
+    // ----- Public setters for dashboard -----
+    public void setDoctorInfo(String name, String specialization) {
+        drNameTxt.setText("Dr. " + name);
+        drSpecializationTxt.setText(specialization);
+    }
+
+    public void setStats(long patients, long prescriptions, long reports) {
+        totalpatientprofileOpened.setText(String.valueOf(patients));
+        totalprescriptionGenerate.setText(String.valueOf(prescriptions));
+        totalviewdReports.setText(String.valueOf(reports));
+    }
+
+    public void refreshDashboard() {
+        String doctorId = SessionManager.getDoctorId();
+
+        Document stats = ActivityService.getStats(doctorId);
+        if (stats == null) {
+            return;
+        }
+
+        totalpatientprofileOpened.setText(
+                String.valueOf(stats.getInteger("patientsVisited", 0))
+        );
+
+        totalprescriptionGenerate.setText(
+                String.valueOf(stats.getInteger("prescriptionsIssued", 0))
+        );
+
+        totalviewdReports.setText(
+                String.valueOf(stats.getInteger("reportsViewed", 0))
+        );
+
+        // Recent activity table
+        List<Document> activities
+                = (List<Document>) stats.get("recentActivities");
+
+        DefaultTableModel model
+                = (DefaultTableModel) recentActivityTable.getModel();
+        model.setRowCount(0);
+
+        if (activities != null) {
+            for (int i = activities.size() - 1; i >= 0; i--) {
+                Document a = activities.get(i);
+
+                String patientCol
+                        = a.getString("patientName") + "\n"
+                        + "Aadhaar: " + a.getString("aadhaar");
+
+                model.addRow(new Object[]{
+                    patientCol,
+                    timeAgo(a.getLong("timestamp"))
+                });
+            }
+        }
     }
 
     /**
@@ -31,25 +134,25 @@ public class D_DashboardPanel extends javax.swing.JPanel {
 
         jLabel2 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jPanel1 = new javax.swing.JPanel();
+        ptconsultedPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        PtCount = new javax.swing.JLabel();
+        totalpatientprofileOpened = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        jPanel2 = new javax.swing.JPanel();
-        PtCount1 = new javax.swing.JLabel();
+        ptprescriptionPanel = new javax.swing.JPanel();
+        totalprescriptionGenerate = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
-        jPanel3 = new javax.swing.JPanel();
-        PtCount2 = new javax.swing.JLabel();
+        ptreportsPanel = new javax.swing.JPanel();
+        totalviewdReports = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
+        drNameTxt = new javax.swing.JLabel();
+        drSpecializationTxt = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        recentActivityTable = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(249, 250, 251));
         setBorder(javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(204, 204, 204)));
@@ -63,47 +166,47 @@ public class D_DashboardPanel extends javax.swing.JPanel {
         jLabel4.setForeground(new java.awt.Color(102, 102, 102));
         jLabel4.setText("All your patient activity in one place");
 
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+        ptconsultedPanel.setBackground(new java.awt.Color(255, 255, 255));
 
         jLabel1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(102, 102, 102));
         jLabel1.setText("Total Patients Consulted\n\n\n");
 
-        PtCount.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        PtCount.setText("1248");
+        totalpatientprofileOpened.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        totalpatientprofileOpened.setText("1248");
 
         jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-multiple-users-50 (1).png"))); // NOI18N
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
+        javax.swing.GroupLayout ptconsultedPanelLayout = new javax.swing.GroupLayout(ptconsultedPanel);
+        ptconsultedPanel.setLayout(ptconsultedPanelLayout);
+        ptconsultedPanelLayout.setHorizontalGroup(
+            ptconsultedPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(ptconsultedPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(PtCount)
+                .addGroup(ptconsultedPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(totalpatientprofileOpened)
                     .addComponent(jLabel1))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 165, Short.MAX_VALUE)
                 .addComponent(jLabel3)
                 .addGap(30, 30, 30))
         );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
+        ptconsultedPanelLayout.setVerticalGroup(
+            ptconsultedPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(ptconsultedPanelLayout.createSequentialGroup()
                 .addGap(28, 28, 28)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(ptconsultedPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGroup(ptconsultedPanelLayout.createSequentialGroup()
                         .addComponent(jLabel1)
                         .addGap(18, 18, 18)
-                        .addComponent(PtCount)))
+                        .addComponent(totalpatientprofileOpened)))
                 .addContainerGap(33, Short.MAX_VALUE))
         );
 
-        jPanel2.setBackground(new java.awt.Color(255, 255, 255));
+        ptprescriptionPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        PtCount1.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        PtCount1.setText("856");
+        totalprescriptionGenerate.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        totalprescriptionGenerate.setText("856");
 
         jLabel5.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(102, 102, 102));
@@ -111,36 +214,36 @@ public class D_DashboardPanel extends javax.swing.JPanel {
 
         jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-document-50.png"))); // NOI18N
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
+        javax.swing.GroupLayout ptprescriptionPanelLayout = new javax.swing.GroupLayout(ptprescriptionPanel);
+        ptprescriptionPanel.setLayout(ptprescriptionPanelLayout);
+        ptprescriptionPanelLayout.setHorizontalGroup(
+            ptprescriptionPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(ptprescriptionPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(PtCount1)
+                .addGroup(ptprescriptionPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(totalprescriptionGenerate)
                     .addComponent(jLabel5))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 203, Short.MAX_VALUE)
                 .addComponent(jLabel6)
                 .addGap(30, 30, 30))
         );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
+        ptprescriptionPanelLayout.setVerticalGroup(
+            ptprescriptionPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(ptprescriptionPanelLayout.createSequentialGroup()
                 .addGap(28, 28, 28)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(ptprescriptionPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
+                    .addGroup(ptprescriptionPanelLayout.createSequentialGroup()
                         .addComponent(jLabel5)
                         .addGap(18, 18, 18)
-                        .addComponent(PtCount1)))
+                        .addComponent(totalprescriptionGenerate)))
                 .addContainerGap(33, Short.MAX_VALUE))
         );
 
-        jPanel3.setBackground(new java.awt.Color(255, 255, 255));
+        ptreportsPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        PtCount2.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        PtCount2.setText("2135");
+        totalviewdReports.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        totalviewdReports.setText("2135");
 
         jLabel7.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(102, 102, 102));
@@ -148,39 +251,39 @@ public class D_DashboardPanel extends javax.swing.JPanel {
 
         jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-eye-50 (1).png"))); // NOI18N
 
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
+        javax.swing.GroupLayout ptreportsPanelLayout = new javax.swing.GroupLayout(ptreportsPanel);
+        ptreportsPanel.setLayout(ptreportsPanelLayout);
+        ptreportsPanelLayout.setHorizontalGroup(
+            ptreportsPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(ptreportsPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(PtCount2)
+                .addGroup(ptreportsPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(totalviewdReports)
                     .addComponent(jLabel7))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 242, Short.MAX_VALUE)
                 .addComponent(jLabel8)
                 .addGap(30, 30, 30))
         );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
+        ptreportsPanelLayout.setVerticalGroup(
+            ptreportsPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(ptreportsPanelLayout.createSequentialGroup()
                 .addGap(28, 28, 28)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(ptreportsPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
+                    .addGroup(ptreportsPanelLayout.createSequentialGroup()
                         .addComponent(jLabel7)
                         .addGap(18, 18, 18)
-                        .addComponent(PtCount2)))
+                        .addComponent(totalviewdReports)))
                 .addContainerGap(33, Short.MAX_VALUE))
         );
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-dr-60.png"))); // NOI18N
 
-        jLabel10.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jLabel10.setText("Dr. Rajesh Kumar ");
+        drNameTxt.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drNameTxt.setText("Dr. Rajesh Kumar ");
 
-        jLabel11.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jLabel11.setText("Cardiologist ");
+        drSpecializationTxt.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        drSpecializationTxt.setText("Cardiologist ");
 
         jLabel12.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         jLabel12.setText("Recent Activity\n");
@@ -190,8 +293,8 @@ public class D_DashboardPanel extends javax.swing.JPanel {
 
         jScrollPane1.setFocusable(false);
 
-        jTable1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        recentActivityTable.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        recentActivityTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
                 {null, null},
@@ -210,14 +313,15 @@ public class D_DashboardPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        jTable1.setRowHeight(50);
-        jTable1.setShowVerticalLines(false);
-        jTable1.getTableHeader().setResizingAllowed(false);
-        jTable1.getTableHeader().setReorderingAllowed(false);
-        jScrollPane1.setViewportView(jTable1);
-        if (jTable1.getColumnModel().getColumnCount() > 0) {
-            jTable1.getColumnModel().getColumn(0).setResizable(false);
-            jTable1.getColumnModel().getColumn(1).setResizable(false);
+        recentActivityTable.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        recentActivityTable.setRowHeight(60);
+        recentActivityTable.setShowVerticalLines(false);
+        recentActivityTable.getTableHeader().setResizingAllowed(false);
+        recentActivityTable.getTableHeader().setReorderingAllowed(false);
+        jScrollPane1.setViewportView(recentActivityTable);
+        if (recentActivityTable.getColumnModel().getColumnCount() > 0) {
+            recentActivityTable.getColumnModel().getColumn(0).setResizable(false);
+            recentActivityTable.getColumnModel().getColumn(1).setResizable(false);
         }
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -233,8 +337,8 @@ public class D_DashboardPanel extends javax.swing.JPanel {
                         .addComponent(jLabel2)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel11)
-                    .addComponent(jLabel10))
+                    .addComponent(drSpecializationTxt)
+                    .addComponent(drNameTxt))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(68, 68, 68))
@@ -244,11 +348,11 @@ public class D_DashboardPanel extends javax.swing.JPanel {
                     .addComponent(jLabel13)
                     .addComponent(jLabel12)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(ptconsultedPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(35, 35, 35)
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(ptprescriptionPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(35, 35, 35)
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(ptreportsPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jScrollPane1))
                 .addGap(0, 53, Short.MAX_VALUE))
         );
@@ -260,20 +364,20 @@ public class D_DashboardPanel extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel2)
-                            .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.TRAILING))
+                            .addComponent(drNameTxt, javax.swing.GroupLayout.Alignment.TRAILING))
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(10, 10, 10)
                                 .addComponent(jLabel4))
-                            .addComponent(jLabel11)))
+                            .addComponent(drSpecializationTxt)))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(8, 8, 8)
                         .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(86, 86, 86)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(ptconsultedPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(ptprescriptionPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(ptreportsPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(51, 51, 51)
                 .addComponent(jLabel12)
                 .addGap(0, 0, 0)
@@ -286,12 +390,9 @@ public class D_DashboardPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel PtCount;
-    private javax.swing.JLabel PtCount1;
-    private javax.swing.JLabel PtCount2;
+    private javax.swing.JLabel drNameTxt;
+    private javax.swing.JLabel drSpecializationTxt;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel2;
@@ -302,10 +403,13 @@ public class D_DashboardPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JPanel ptconsultedPanel;
+    private javax.swing.JPanel ptprescriptionPanel;
+    private javax.swing.JPanel ptreportsPanel;
+    private javax.swing.JTable recentActivityTable;
+    private javax.swing.JLabel totalpatientprofileOpened;
+    private javax.swing.JLabel totalprescriptionGenerate;
+    private javax.swing.JLabel totalviewdReports;
     // End of variables declaration//GEN-END:variables
 }

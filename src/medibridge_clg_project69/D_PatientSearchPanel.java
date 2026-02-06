@@ -5,6 +5,12 @@
  */
 package medibridge_clg_project69;
 
+import javax.swing.JOptionPane;
+import org.bson.Document;
+import service.ActivityService;
+import service.PatientService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -16,6 +22,50 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
      */
     public D_PatientSearchPanel() {
         initComponents();
+        loadDoctorInfo();
+        searchPatient.addActionListener(e -> searchPatientByAadhaar());
+
+    }
+
+    private void loadDoctorInfo() {
+        drNameSearchPanel.setText("Dr. " + SessionManager.getDoctorName());
+        drSpecializationSearchPanel.setText(SessionManager.getDoctorSpecialization());
+    }
+
+    private void searchPatientByAadhaar() {
+        String aadhaar = aadharip.getText().trim();
+
+        if (aadhaar.isEmpty() || aadhaar.length() != 12) {
+            JOptionPane.showMessageDialog(this,
+                    "Enter valid 12 digit Aadhaar number");
+            return;
+        }
+
+        Document patientDoc
+                = PatientService.getPatientByAadhaar(aadhaar);
+
+        if (patientDoc == null) {
+            JOptionPane.showMessageDialog(this,
+                    "No patient found with this Aadhaar");
+            return;
+        }
+        ActivityService.incrementPatientVisit(
+                SessionManager.getDoctorId(),
+                patientDoc.getString("fullName"),
+                patientDoc.getString("aadhaar")
+        );
+        openPatientProfile(patientDoc);
+    }
+
+    private void openPatientProfile(Document doc) {
+        D_PatientProfile profile
+                = new D_PatientProfile(doc);
+
+        profile.setSize(1400, 1180);
+        profile.setVisible(true);
+        if (SessionManager.getDashboardPanel() != null) {
+            SessionManager.getDashboardPanel().refreshDashboard();
+        }
     }
 
     /**
@@ -30,11 +80,11 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
+        drNameSearchPanel = new javax.swing.JLabel();
+        drSpecializationSearchPanel = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jTextField1 = new javax.swing.JTextField();
-        jButton2 = new javax.swing.JButton();
+        aadharip = new javax.swing.JTextField();
+        searchPatient = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(249, 250, 251));
         setBorder(javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(204, 204, 204)));
@@ -49,22 +99,27 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-dr-60.png"))); // NOI18N
 
-        jLabel10.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jLabel10.setText("Dr. Rajesh Kumar ");
+        drNameSearchPanel.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drNameSearchPanel.setText("Dr. Rajesh Kumar ");
 
-        jLabel11.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jLabel11.setText("Cardiologist ");
+        drSpecializationSearchPanel.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        drSpecializationSearchPanel.setText("Cardiologist ");
 
         jPanel1.setBackground(new java.awt.Color(245, 245, 245));
 
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField1.setToolTipText("<Html>\n<h2>Enter 12 digit Aadhar Number</h2>\n</html>");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
+        aadharip.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        aadharip.setToolTipText("<Html>\n<h2>Enter 12 digit Aadhar Number</h2>\n</html>");
+        aadharip.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
 
-        jButton2.setBackground(new java.awt.Color(51, 51, 255));
-        jButton2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Search");
+        searchPatient.setBackground(new java.awt.Color(51, 51, 255));
+        searchPatient.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        searchPatient.setForeground(new java.awt.Color(255, 255, 255));
+        searchPatient.setText("Search");
+        searchPatient.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                searchPatientActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -72,9 +127,9 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(27, 27, 27)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 1142, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(aadharip, javax.swing.GroupLayout.PREFERRED_SIZE, 1142, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(59, 59, 59)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(searchPatient, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(71, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -82,8 +137,8 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                 .addContainerGap(25, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, 56, Short.MAX_VALUE))
+                    .addComponent(aadharip, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(searchPatient, javax.swing.GroupLayout.DEFAULT_SIZE, 56, Short.MAX_VALUE))
                 .addGap(25, 25, 25))
         );
 
@@ -100,8 +155,8 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
                         .addComponent(jLabel2)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 667, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel11)
-                    .addComponent(jLabel10))
+                    .addComponent(drSpecializationSearchPanel)
+                    .addComponent(drNameSearchPanel))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(69, 69, 69))
@@ -118,12 +173,12 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel2)
-                            .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.TRAILING))
+                            .addComponent(drNameSearchPanel, javax.swing.GroupLayout.Alignment.TRAILING))
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(10, 10, 10)
                                 .addComponent(jLabel4))
-                            .addComponent(jLabel11)))
+                            .addComponent(drSpecializationSearchPanel)))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(8, 8, 8)
                         .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -133,15 +188,19 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void searchPatientActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchPatientActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_searchPatientActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton2;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
+    private javax.swing.JTextField aadharip;
+    private javax.swing.JLabel drNameSearchPanel;
+    private javax.swing.JLabel drSpecializationSearchPanel;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JButton searchPatient;
     // End of variables declaration//GEN-END:variables
 }

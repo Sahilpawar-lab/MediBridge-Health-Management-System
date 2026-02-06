@@ -4,6 +4,7 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+
 import service.HospitalService;
 import service.EmailService;
 import util.OtpUtil;
@@ -22,7 +23,6 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
     private String generatedOtp;
     private long otpTime;
 
-    
     public Hospital_forgetPassword() {
         initComponents();
     }
@@ -139,8 +139,8 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
 
     private void jLabel7MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel7MouseClicked
         // TODO add your handling code here:
-        Hospital_Login hl=new Hospital_Login();
-        hl.setSize(740,791);
+        Hospital_Login hl = new Hospital_Login();
+        hl.setSize(740, 791);
         hl.setResizable(false);
         hl.setVisible(true);
         this.dispose();
@@ -148,57 +148,54 @@ public class Hospital_forgetPassword extends javax.swing.JFrame {
 
     private void submitForgetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitForgetActionPerformed
         // TODO add your handling code here:
-         String email = emailForget.getText();
-    String otp = otpForget.getText();
-    String newPass = passwordForget.getText();
-    String confirmPass = new String(cpasswordForget.getPassword());
+        String email = emailForget.getText();
+        String otp = otpForget.getText();
+        String newPass = passwordForget.getText();
+        String confirmPass = new String(cpasswordForget.getPassword());
 
-    // Step 1: send OTP
-    if (generatedOtp == null) {
+        // Step 1: send OTP
+        if (generatedOtp == null) {
 
-        if (!HospitalService.isAdminEmailExists(email)) {
-            JOptionPane.showMessageDialog(this, "Email not registered!");
+            if (!HospitalService.isAdminEmailExists(email)) {
+                JOptionPane.showMessageDialog(this, "Email not registered!");
+                return;
+            }
+
+            generatedOtp = OtpUtil.generateOtp(email);
+            otpTime = System.currentTimeMillis();   // store time
+            EmailService.sendOtpMail(email, generatedOtp);
+
+            JOptionPane.showMessageDialog(this, "OTP sent to your email.");
             return;
         }
 
-        generatedOtp = OtpUtil.generateOtp();
-        otpTime = System.currentTimeMillis();   // store time
-        EmailService.sendOtpMail(email, generatedOtp);
+        // Step 2: verify OTP
+        // OTP expiry check (5 minutes)
+        if (System.currentTimeMillis() - otpTime > 5 * 60 * 1000) {
+            JOptionPane.showMessageDialog(this, "OTP expired. Generate again.");
+            generatedOtp = null;
+            return;
+        }
 
+        // Then normal OTP match check
+        if (!otp.equals(generatedOtp)) {
+            JOptionPane.showMessageDialog(this, "Invalid OTP");
+            return;
+        }
 
-        JOptionPane.showMessageDialog(this, "OTP sent to your email.");
-        return;
-    }
+        // Step 3: password match
+        if (!newPass.equals(confirmPass)) {
+            JOptionPane.showMessageDialog(this, "Passwords do not match");
+            return;
+        }
 
-    // Step 2: verify OTP
+        // Step 4: update password
+        HospitalService.updatePassword(email, newPass);
+        JOptionPane.showMessageDialog(this, "Password updated successfully!");
 
-    // OTP expiry check (5 minutes)
-    if (System.currentTimeMillis() - otpTime > 5 * 60 * 1000) {
-    JOptionPane.showMessageDialog(this, "OTP expired. Generate again.");
-    generatedOtp = null;
-    return;
-    }
-
-    // Then normal OTP match check
-    if (!otp.equals(generatedOtp)) {
-    JOptionPane.showMessageDialog(this, "Invalid OTP");
-    return;
-    }
-
-
-    // Step 3: password match
-    if (!newPass.equals(confirmPass)) {
-        JOptionPane.showMessageDialog(this, "Passwords do not match");
-        return;
-    }
-
-    // Step 4: update password
-    HospitalService.updatePassword(email, newPass);
-    JOptionPane.showMessageDialog(this, "Password updated successfully!");
-
-    Hospital_Login hl = new Hospital_Login();
-    hl.setVisible(true);
-    this.dispose();
+        Hospital_Login hl = new Hospital_Login();
+        hl.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_submitForgetActionPerformed
 
     /**
