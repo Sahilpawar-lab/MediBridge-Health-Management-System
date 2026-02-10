@@ -12,35 +12,94 @@ public class Doctor {
     private String visitingHours;
     private String department;
     private String tempPassword;
+    private String hospitalUsername;
 
     // Getters & Setters
-    public String getDoctorId() { return doctorId; }
-    public void setDoctorId(String doctorId) { this.doctorId = doctorId; }
+    public String getDoctorId() {
+        return doctorId;
+    }
 
-    public String getFullName() { return fullName; }
-    public void setFullName(String fullName) { this.fullName = fullName; }
+    public void setDoctorId(String doctorId) {
+        this.doctorId = doctorId;
+    }
 
-    public String getSpecialization() { return specialization; }
-    public void setSpecialization(String specialization) { this.specialization = specialization; }
+    public String getFullName() {
+        return fullName;
+    }
 
-    public String getQualification() { return qualification; }
-    public void setQualification(String qualification) { this.qualification = qualification; }
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
 
-    public String getLicenseNumber() { return licenseNumber; }
-    public void setLicenseNumber(String licenseNumber) { this.licenseNumber = licenseNumber; }
+    public String getSpecialization() {
+        return specialization;
+    }
 
-    public String getContact() { return contact; }
-    public void setContact(String contact) { this.contact = contact; }
+    public void setSpecialization(String specialization) {
+        this.specialization = specialization;
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public String getQualification() {
+        return qualification;
+    }
 
-    public String getVisitingHours() { return visitingHours; }
-    public void setVisitingHours(String visitingHours) { this.visitingHours = visitingHours; }
+    public void setQualification(String qualification) {
+        this.qualification = qualification;
+    }
 
-    public String getDepartment() { return department; }
-    public void setDepartment(String department) { this.department = department; }
+    public String getLicenseNumber() {
+        return licenseNumber;
+    }
 
-    public String getTempPassword() { return tempPassword; }
-    public void setTempPassword(String tempPassword) { this.tempPassword = tempPassword; }
+    public void setLicenseNumber(String licenseNumber) {
+        this.licenseNumber = licenseNumber;
+    }
+
+    public String getContact() {
+        return contact;
+    }
+
+    public void setContact(String contact) {
+        this.contact = contact;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getVisitingHours() {
+        return visitingHours;
+    }
+
+    public void setVisitingHours(String visitingHours) {
+        this.visitingHours = visitingHours;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getTempPassword() {
+        return tempPassword;
+    }
+
+    public void setTempPassword(String tempPassword) {
+        this.tempPassword = tempPassword;
+    }
+
+    public String getHospitalUsername() {
+        return hospitalUsername;
+    }
+
+    public void setHospitalUsername(String hospitalUsername) {
+        this.hospitalUsername = hospitalUsername;
+    }
 }

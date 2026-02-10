@@ -5,6 +5,11 @@
  */
 package medibridge_clg_project69;
 
+import java.awt.Font;
+import java.util.List;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 import org.bson.Document;
 import service.PatientService;
 import util.SessionManager;
@@ -20,34 +25,106 @@ public class P_DashboardPanel extends javax.swing.JPanel {
      */
     public P_DashboardPanel() {
         initComponents();
-         loadPatientData();
+        loadPatientData();
+        PatientRecentActivity_Table.getColumnModel()
+                .getColumn(0)
+                .setCellRenderer(new MultiLineTableCellRenderer());
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+        centerRenderer.setFont(new Font("Verdana", Font.BOLD, 14));
+
+        PatientRecentActivity_Table.getColumnModel()
+                .getColumn(1)
+                .setCellRenderer(centerRenderer);
+
     }
 
     private void loadPatientData() {
-    String username = SessionManager.getPatientUsername();
 
-    Document patient = PatientService.getPatientByUsername(username);
+        String username = SessionManager.getPatientUsername();
 
-    if (patient != null) {
-        // 1. Patient Name
-        String name = patient.getString("fullName");
-        patientName.setText("Welcome, " + name);
-
-        // 2. Aadhaar (mask)
-        String aadhaar = patient.getString("aadhaar");
-        if (aadhaar != null && aadhaar.length() >= 4) {
-            String masked = "XXXX-XXXX-" + aadhaar.substring(aadhaar.length() - 4);
-            patientsAadharNumber.setText(masked);
+        if (username == null) {
+            return;
         }
 
-        // 3. Date Time (current)
-        java.time.format.DateTimeFormatter formatter =
-                java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy hh:mm a");
+        Document patient = PatientService.getPatientByUsername(username);
 
-        String now = java.time.LocalDateTime.now().format(formatter);
-        datetimeTxt.setText(now);
+        if (patient != null) {
+
+            // 1️⃣ Patient Name
+            String name = patient.getString("fullName");
+            if (name != null) {
+                patientName.setText("Welcome, " + name);
+            }
+
+            // 2️⃣ Aadhaar (store once for reuse)
+            String aadhaar = patient.getString("aadhaar");
+
+            if (aadhaar != null && aadhaar.length() >= 4) {
+
+                // Mask Aadhaar
+                String masked = "XXXX-XXXX-"
+                        + aadhaar.substring(aadhaar.length() - 4);
+
+                patientsAadharNumber.setText(masked);
+
+                // 3️⃣ Load Dashboard Counts (ONLY if aadhaar valid)
+                int hospitalCount
+                        = PatientService.getHospitalVisitCount(aadhaar);
+
+                int doctorCount
+                        = PatientService.getConsultedDoctorCount(aadhaar);
+
+                int recordCount
+                        = PatientService.getTotalMedicalRecordCount(aadhaar);
+
+                hospitalvisitCount.setText(String.valueOf(hospitalCount));
+                consultedDrCount.setText(String.valueOf(doctorCount));
+                totalrecordCount.setText(String.valueOf(recordCount));
+            }
+            //Patient activity table data >>
+            loadRecentActivity(aadhaar);
+            // 4️⃣ Date Time (Current Login Time)
+            java.time.format.DateTimeFormatter formatter
+                    = java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy hh:mm a");
+
+            String now = java.time.LocalDateTime.now().format(formatter);
+            datetimeTxt.setText(now);
+        }
     }
-}
+
+    private void loadRecentActivity(String aadhaar) {
+
+        DefaultTableModel model
+                = (DefaultTableModel) PatientRecentActivity_Table.getModel();
+
+        model.setRowCount(0); // clear table
+
+        List<Object[]> activities
+                = PatientService.getPatientRecentActivities(aadhaar);
+
+        for (Object[] activity : activities) {
+
+            model.addRow(new Object[]{
+                activity[0],
+                formatDate(activity[1].toString())
+            });
+        }
+    }
+
+    private String formatDate(String dateString) {
+
+        try {
+            java.time.LocalDate date
+                    = java.time.LocalDate.parse(dateString);
+
+            return date.format(
+                    java.time.format.DateTimeFormatter
+                            .ofPattern("MMM dd, yyyy"));
+        } catch (Exception e) {
+            return dateString; // fallback
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -67,19 +144,19 @@ public class P_DashboardPanel extends javax.swing.JPanel {
         jLabel5 = new javax.swing.JLabel();
         totalDr = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        drCount = new javax.swing.JLabel();
+        hospitalvisitCount = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
         totalDr1 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        drCount1 = new javax.swing.JLabel();
+        consultedDrCount = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
         totalDr2 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        drCount2 = new javax.swing.JLabel();
+        totalrecordCount = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        PatientRecentActivity_Table = new javax.swing.JTable();
         patientsAadharNumber = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(249, 250, 251));
@@ -114,8 +191,8 @@ public class P_DashboardPanel extends javax.swing.JPanel {
 
         jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-hospital-48.png"))); // NOI18N
 
-        drCount.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        drCount.setText("12");
+        hospitalvisitCount.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        hospitalvisitCount.setText("12");
 
         jLabel10.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(102, 102, 102));
@@ -129,7 +206,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                 .addGap(23, 23, 23)
                 .addGroup(totalDrLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel10)
-                    .addComponent(drCount)
+                    .addComponent(hospitalvisitCount)
                     .addComponent(jLabel6))
                 .addGap(179, 179, 179))
         );
@@ -141,7 +218,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                 .addGap(13, 13, 13)
                 .addComponent(jLabel10)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(drCount)
+                .addComponent(hospitalvisitCount)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -149,8 +226,8 @@ public class P_DashboardPanel extends javax.swing.JPanel {
 
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Patient_Dashboard_Icons/icons8-stethoscope-48.png"))); // NOI18N
 
-        drCount1.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        drCount1.setText("28");
+        consultedDrCount.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        consultedDrCount.setText("28");
 
         jLabel11.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(102, 102, 102));
@@ -164,7 +241,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                 .addGap(23, 23, 23)
                 .addGroup(totalDr1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel11)
-                    .addComponent(drCount1)
+                    .addComponent(consultedDrCount)
                     .addComponent(jLabel7))
                 .addGap(179, 179, 179))
         );
@@ -176,7 +253,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel11)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(drCount1)
+                .addComponent(consultedDrCount)
                 .addContainerGap())
         );
 
@@ -184,8 +261,8 @@ public class P_DashboardPanel extends javax.swing.JPanel {
 
         jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-user-settings-48 (1).png"))); // NOI18N
 
-        drCount2.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        drCount2.setText("47");
+        totalrecordCount.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        totalrecordCount.setText("47");
 
         jLabel12.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(102, 102, 102));
@@ -203,7 +280,7 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                     .addGroup(totalDr2Layout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(totalDr2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(drCount2)
+                            .addComponent(totalrecordCount)
                             .addComponent(jLabel12))))
                 .addGap(181, 181, 181))
         );
@@ -215,15 +292,15 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel12)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(drCount2)
+                .addComponent(totalrecordCount)
                 .addContainerGap())
         );
 
         jLabel9.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         jLabel9.setText("Recent Activity");
 
-        jTable1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        PatientRecentActivity_Table.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        PatientRecentActivity_Table.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
                 {null, null},
@@ -243,13 +320,13 @@ public class P_DashboardPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        jTable1.setRowHeight(50);
-        jTable1.setShowVerticalLines(false);
-        jTable1.getTableHeader().setReorderingAllowed(false);
-        jScrollPane1.setViewportView(jTable1);
-        if (jTable1.getColumnModel().getColumnCount() > 0) {
-            jTable1.getColumnModel().getColumn(0).setResizable(false);
-            jTable1.getColumnModel().getColumn(1).setResizable(false);
+        PatientRecentActivity_Table.setRowHeight(65);
+        PatientRecentActivity_Table.setShowVerticalLines(false);
+        PatientRecentActivity_Table.getTableHeader().setReorderingAllowed(false);
+        jScrollPane1.setViewportView(PatientRecentActivity_Table);
+        if (PatientRecentActivity_Table.getColumnModel().getColumnCount() > 0) {
+            PatientRecentActivity_Table.getColumnModel().getColumn(0).setResizable(false);
+            PatientRecentActivity_Table.getColumnModel().getColumn(1).setResizable(false);
         }
 
         patientsAadharNumber.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
@@ -329,10 +406,10 @@ public class P_DashboardPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTable PatientRecentActivity_Table;
+    private javax.swing.JLabel consultedDrCount;
     private javax.swing.JLabel datetimeTxt;
-    private javax.swing.JLabel drCount;
-    private javax.swing.JLabel drCount1;
-    private javax.swing.JLabel drCount2;
+    private javax.swing.JLabel hospitalvisitCount;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -346,11 +423,11 @@ public class P_DashboardPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
     private javax.swing.JLabel patientName;
     private javax.swing.JLabel patientsAadharNumber;
     private javax.swing.JPanel totalDr;
     private javax.swing.JPanel totalDr1;
     private javax.swing.JPanel totalDr2;
+    private javax.swing.JLabel totalrecordCount;
     // End of variables declaration//GEN-END:variables
 }

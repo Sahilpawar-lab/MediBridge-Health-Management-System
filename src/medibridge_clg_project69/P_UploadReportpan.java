@@ -4,6 +4,7 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import org.bson.Document;
@@ -20,10 +21,9 @@ import javax.swing.JOptionPane;
  *
  * @author SAHIL PAWAR
  */
-
-
 public class P_UploadReportpan extends javax.swing.JFrame {
- File selectedFile;
+
+    File selectedFile;
 
     /**
      * Creates new form P_UploadReportpan
@@ -243,53 +243,56 @@ public class P_UploadReportpan extends javax.swing.JFrame {
     private void selectFileTxtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_selectFileTxtMouseClicked
         // TODO add your handling code here:
         //file chossing option should open 
-         JFileChooser chooser = new JFileChooser();
-    int result = chooser.showOpenDialog(this);
+        JFileChooser chooser = new JFileChooser();
+        int result = chooser.showOpenDialog(this);
 
-    if (result == JFileChooser.APPROVE_OPTION) {
-        selectedFile = chooser.getSelectedFile();
-        selectFileTxt.setText(selectedFile.getName());
-    }
+        if (result == JFileChooser.APPROVE_OPTION) {
+            selectedFile = chooser.getSelectedFile();
+            selectFileTxt.setText(selectedFile.getName());
+        }
     }//GEN-LAST:event_selectFileTxtMouseClicked
 
     private void uploadReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_uploadReportActionPerformed
         // TODO add your handling code here:
         try {
-        if (selectedFile == null) {
-            JOptionPane.showMessageDialog(this, "Please select a file");
-            return;
+            if (selectedFile == null) {
+                JOptionPane.showMessageDialog(this, "Please select a file");
+                return;
+            }
+
+            String destDir = "C:/medibridge/reports/";
+            new File(destDir).mkdirs();
+
+            File destFile = new File(destDir + selectedFile.getName());
+            Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+
+            String aadhaar = SessionManager.getPatientAadhaar();
+            String username = SessionManager.getPatientUsername();
+            String reportType = reporttype.getSelectedItem().toString();
+
+            String time = LocalDateTime.now()
+                    .format(DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a"));
+
+            Document doc = new Document()
+                    .append("reportId", "RPT" + System.currentTimeMillis())
+                    .append("patientAadhaar", aadhaar)
+                    .append("patientUsername", username)
+                    .append("reportType", reportType)
+                    .append("fileName", selectedFile.getName())
+                    .append("filePath", destFile.getAbsolutePath())
+                    .append("uploadDate", time);
+
+            MedicalReportService.addReport(
+                    doc,
+                    "Patient",
+                    SessionManager.getPatientUsername()
+            );
+            JOptionPane.showMessageDialog(this, "Report uploaded successfully");
+            this.dispose();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-
-        String destDir = "C:/medibridge/reports/";
-        new File(destDir).mkdirs();
-
-        File destFile = new File(destDir + selectedFile.getName());
-        Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-
-        String aadhaar = SessionManager.getPatientAadhaar();
-        String username = SessionManager.getPatientUsername();
-        String reportType = reporttype.getSelectedItem().toString();
-
-        String time = LocalDateTime.now()
-                .format(DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a"));
-
-        Document doc = new Document()
-                .append("reportId", "RPT" + System.currentTimeMillis())
-                .append("patientAadhaar", aadhaar)
-                .append("patientUsername", username)
-                .append("reportType", reportType)
-                .append("fileName", selectedFile.getName())
-                .append("filePath", destFile.getAbsolutePath())
-                .append("uploadDate", time);
-
-        MedicalReportService.addReport(doc);
-
-        JOptionPane.showMessageDialog(this, "Report uploaded successfully");
-        this.dispose();
-
-    } catch (Exception e) {
-        e.printStackTrace();
-    }
     }//GEN-LAST:event_uploadReportActionPerformed
 
     /**

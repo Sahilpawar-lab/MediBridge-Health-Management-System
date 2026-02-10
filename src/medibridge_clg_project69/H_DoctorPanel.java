@@ -22,14 +22,12 @@ public class H_DoctorPanel extends javax.swing.JPanel {
     /**
      * Creates new form H_DoctorPanel
      */
-    
     //button COlours 
     private final java.awt.Color BTN_DEFAULT_BG = new java.awt.Color(243, 244, 246);
     private final java.awt.Color BTN_DEFAULT_FG = java.awt.Color.BLACK;
 
-    private final java.awt.Color BTN_ACTIVE_BG  = new java.awt.Color(21, 93, 252);
-    private final java.awt.Color BTN_ACTIVE_FG  = java.awt.Color.WHITE;
-
+    private final java.awt.Color BTN_ACTIVE_BG = new java.awt.Color(21, 93, 252);
+    private final java.awt.Color BTN_ACTIVE_FG = java.awt.Color.WHITE;
 
     public H_DoctorPanel() {
         //Constructor
@@ -37,115 +35,122 @@ public class H_DoctorPanel extends javax.swing.JPanel {
         //loading the data >>
         loadDoctorsIntoTable();
 
-        TableActionEvent event=new TableActionEvent() {
+        TableActionEvent event = new TableActionEvent() {
             @Override
             public void ViewDPR(int row) {
-            JOptionPane.showMessageDialog(null, "This is a text view", "Message", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(null, "This is a text view", "Message", JOptionPane.INFORMATION_MESSAGE);
             }
 
             @Override
             public void EditDPR(int row) {
-            JOptionPane.showMessageDialog(null, "This is a text Edit", "Message", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(null, "This is a text Edit", "Message", JOptionPane.INFORMATION_MESSAGE);
             }
 
             @Override
-public void DeleteDPR(int row) {
+            public void DeleteDPR(int row) {
 
-    if (doctorManagementTable.isEditing()) {
-        doctorManagementTable.getCellEditor().stopCellEditing();
-    }
+                if (doctorManagementTable.isEditing()) {
+                    doctorManagementTable.getCellEditor().stopCellEditing();
+                }
 
-    DefaultTableModel model = (DefaultTableModel) doctorManagementTable.getModel();
-    String doctorId = model.getValueAt(row, 0).toString(); // DR ID
+                DefaultTableModel model = (DefaultTableModel) doctorManagementTable.getModel();
+                String doctorId = model.getValueAt(row, 0).toString(); // DR ID
 
-    // Step 1: Confirm
-    int choice = JOptionPane.showConfirmDialog(
-        null,
-        "Are you sure you want to delete this doctor?",
-        "Confirm Delete",
-        JOptionPane.YES_NO_OPTION
-    );
+                // Step 1: Confirm
+                int choice = JOptionPane.showConfirmDialog(
+                        null,
+                        "Are you sure you want to delete this doctor?",
+                        "Confirm Delete",
+                        JOptionPane.YES_NO_OPTION
+                );
 
-    if (choice != JOptionPane.YES_OPTION) {
-        return;
-    }
+                if (choice != JOptionPane.YES_OPTION) {
+                    return;
+                }
 
-    // Step 2: Ask hospital password
-    String password = JOptionPane.showInputDialog(
-        null,
-        "Enter Hospital Admin Password:",
-        "Security Check",
-        JOptionPane.WARNING_MESSAGE
-    );
+                // Step 2: Ask hospital password
+                String password = JOptionPane.showInputDialog(
+                        null,
+                        "Enter Hospital Admin Password:",
+                        "Security Check",
+                        JOptionPane.WARNING_MESSAGE
+                );
 
-    if (password == null || password.isEmpty()) {
-        JOptionPane.showMessageDialog(null, "Deletion cancelled");
-        return;
-    }
+                if (password == null || password.isEmpty()) {
+                    JOptionPane.showMessageDialog(null, "Deletion cancelled");
+                    return;
+                }
 
-    // Step 3: Verify hospital
-    // You already know hospital username from login session
-    String hospitalUsername = SessionManager.getHospitalUsername();
+                // Step 3: Verify hospital
+                // You already know hospital username from login session
+                String hospitalUsername = SessionManager.getHospitalUsername();
 
-    boolean verified = HospitalService.loginHospital(hospitalUsername, password);
+                boolean verified = HospitalService.loginHospital(hospitalUsername, password);
 
-    if (!verified) {
-        JOptionPane.showMessageDialog(null, "Invalid password!");
-        return;
-    }
+                if (!verified) {
+                    JOptionPane.showMessageDialog(null, "Invalid password!");
+                    return;
+                }
 
-    // Step 4: Delete from DB
-    boolean deleted = DoctorService.deleteDoctorById(doctorId);
+                // Step 4: Delete from DB
+                boolean deleted = DoctorService.deleteDoctorById(doctorId);
 
-    if (deleted) {
-        model.removeRow(row);
-        JOptionPane.showMessageDialog(null, "Doctor deleted successfully");
-    } else {
-        JOptionPane.showMessageDialog(null, "Failed to delete doctor");
-    }
-}
+                if (deleted) {
+                    model.removeRow(row);
+                    JOptionPane.showMessageDialog(null, "Doctor deleted successfully");
+                } else {
+                    JOptionPane.showMessageDialog(null, "Failed to delete doctor");
+                }
+            }
 
         };
-                
+
         doctorManagementTable.getColumnModel().getColumn(5).setCellRenderer(new TableActionCellRender());
         doctorManagementTable.getColumnModel().getColumn(5).setCellEditor(new TableActionCellEditor(event));
-        
-        
+
     }
-    
+
     private void setActiveTopButton(javax.swing.JButton activeBtn) {
 
-    javax.swing.JButton[] buttons = { searchDR, addDr };
+        javax.swing.JButton[] buttons = {searchDR, addDr};
 
-    for (javax.swing.JButton btn : buttons) {
-        btn.setBackground(BTN_DEFAULT_BG);
-        btn.setForeground(BTN_DEFAULT_FG);
+        for (javax.swing.JButton btn : buttons) {
+            btn.setBackground(BTN_DEFAULT_BG);
+            btn.setForeground(BTN_DEFAULT_FG);
+        }
+
+        activeBtn.setBackground(BTN_ACTIVE_BG);
+        activeBtn.setForeground(BTN_ACTIVE_FG);
     }
-
-    activeBtn.setBackground(BTN_ACTIVE_BG);
-    activeBtn.setForeground(BTN_ACTIVE_FG);
-}
 //Load data into table
+
     private void loadDoctorsIntoTable() {
 
-    DefaultTableModel model = (DefaultTableModel) doctorManagementTable.getModel();
-    model.setRowCount(0); // clear table
+        DefaultTableModel model
+                = (DefaultTableModel) doctorManagementTable.getModel();
 
-    List<Doctor> doctors = DoctorService.getAllDoctors();
+        model.setRowCount(0);
 
-    for (Doctor d : doctors) {
-        Object[] row = {
-            d.getDoctorId(),
-            d.getFullName(),
-            d.getSpecialization(),
-            d.getContact(),
-            d.getEmail(),
-            "Actions"
-        };
-        model.addRow(row);
+        String hospitalUsername
+                = SessionManager.getHospitalUsername();
+
+        List<Doctor> doctors
+                = DoctorService.getDoctorsByHospital(hospitalUsername);
+
+        for (Doctor d : doctors) {
+
+            Object[] row = {
+                d.getDoctorId(),
+                d.getFullName(),
+                d.getSpecialization(),
+                d.getContact(),
+                d.getEmail(),
+                "Actions"
+            };
+
+            model.addRow(row);
+        }
     }
-    }
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -290,15 +295,15 @@ public void DeleteDPR(int row) {
         // TODO add your handling code here:
         setActiveTopButton(searchDR);
 
-    // Your search logic here
-    // filterDoctorTable();
+        // Your search logic here
+        // filterDoctorTable();
     }//GEN-LAST:event_searchDRActionPerformed
 
     private void addDrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addDrActionPerformed
         // TODO add your handling code here:
-          setActiveTopButton(addDr);
-          
-         //dr registration frame
+        setActiveTopButton(addDr);
+
+        //dr registration frame
         DoctorRegistration drR = new DoctorRegistration();
         drR.setSize(1153, 1078);
         drR.setVisible(true);
@@ -307,9 +312,8 @@ public void DeleteDPR(int row) {
         // after close, reload
         loadDoctorsIntoTable();
 
-
-    // Open Add Doctor dialog / panel
-    // new AddDoctorDialog().setVisible(true);
+        // Open Add Doctor dialog / panel
+        // new AddDoctorDialog().setVisible(true);
     }//GEN-LAST:event_addDrActionPerformed
 
 

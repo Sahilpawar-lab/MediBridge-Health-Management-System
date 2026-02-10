@@ -17,7 +17,13 @@ public class MedicalReportService {
         return db.getCollection("medical_reports");
     }
 
-    public static void addReport(Document reportDoc) {
+    public static void addReport(Document reportDoc,
+            String uploadedByRole,
+            String uploadedByName) {
+
+        reportDoc.put("uploadedByRole", uploadedByRole);
+        reportDoc.put("uploadedByName", uploadedByName);
+
         getCollection().insertOne(reportDoc);
     }
 

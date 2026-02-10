@@ -8,6 +8,7 @@ import model.Doctor;
 import service.DoctorService;
 import javax.swing.JOptionPane;
 import service.EmailService;
+import util.SessionManager;
 
 
 /**
@@ -450,6 +451,9 @@ public class DoctorRegistration extends javax.swing.JFrame {
     d.setVisitingHours(hours);
     d.setDepartment(dept);
     d.setTempPassword(tempPass);
+    d.setHospitalUsername(
+        SessionManager.getHospitalUsername()
+);
 
     // 6. Save to DB
     boolean success = DoctorService.registerDoctor(d);

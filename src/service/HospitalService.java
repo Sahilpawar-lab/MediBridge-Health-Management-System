@@ -2,6 +2,8 @@ package service;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.result.UpdateResult;
 import db.MongoConnection;
 import model.Hospital;
 import org.bson.Document;
@@ -17,15 +19,62 @@ public class HospitalService {
     }
 
     // ==========================
+// Check if Admin Email Exists
+// ==========================
+    public static boolean isAdminEmailExists(String email) {
+
+        return getCollection()
+                .find(new Document("adminEmail", email))
+                .first() != null;
+    }
+
+    // ==========================
     // Username Exists Check
     // ==========================
     public static boolean isUsernameExists(String username) {
 
-        Document result = getCollection()
+        return getCollection()
+                .find(new Document("username", username))
+                .first() != null;
+    }
+
+    // ==========================
+    // Fetch Hospital by Username
+    // ==========================
+    public static Document getHospitalByUsername(String username) {
+
+        return getCollection()
                 .find(new Document("username", username))
                 .first();
+    }
 
-        return result != null;
+    // ==========================
+// Search Hospitals by Name
+// ==========================
+    public static List<Document> getHospitalsByName(String hospitalName) {
+
+        return getCollection()
+                .find(new Document("hospitalName", hospitalName))
+                .into(new ArrayList<>());
+    }
+
+    // ==========================
+    // Update Hospital Info (Settings Page)
+    // ==========================
+    public static boolean updateHospitalInfo(
+            String username,
+            String contact,
+            String email) {
+
+        UpdateResult result = getCollection().updateOne(
+                Filters.eq("username", username),
+                new Document("$set", new Document()
+                        .append("contact", contact)
+                        .append("email", email)
+                )
+        );
+
+        return result.getModifiedCount() > 0;
     }
 
     // ==========================
@@ -33,21 +82,9 @@ public class HospitalService {
     // ==========================
     public static boolean loginHospital(String username, String password) {
 
-        Document result = getCollection()
+        return getCollection()
                 .find(new Document("username", username)
                         .append("password", password))
-                .first();
-
-        return result != null;
-    }
-
-    // ==========================
-    // Admin Email Exists
-    // ==========================
-    public static boolean isAdminEmailExists(String email) {
-
-        return getCollection()
-                .find(new Document("adminEmail", email))
                 .first() != null;
     }
 
@@ -64,24 +101,17 @@ public class HospitalService {
     }
 
     // ==========================
-    // Fetch ALL hospitals by name (multi-result search)
+    // Doctor Count for Hospital
     // ==========================
-    public static List<Document> getHospitalsByName(String hospitalName) {
+    public static long getDoctorCount(String hospitalUsername) {
 
-        return getCollection()
-                .find(new Document("hospitalName", hospitalName))
-                .into(new ArrayList<>());
-    }
+        MongoCollection<Document> doctorCollection
+                = MongoConnection.getDatabase()
+                        .getCollection("doctors");
 
-    // ==========================
-    // Fetch hospital by UNIQUE username
-    // (Used for precise profile loading)
-    // ==========================
-    public static Document getHospitalByUsername(String username) {
-
-        return getCollection()
-                .find(new Document("username", username))
-                .first();
+        return doctorCollection.countDocuments(
+                Filters.eq("hospitalUsername", hospitalUsername)
+        );
     }
 
     // ==========================
@@ -90,17 +120,16 @@ public class HospitalService {
     public static void registerHospital(Hospital hospital) {
 
         Document doc = new Document()
-                .append("hospitalName", hospital.getHospitalName())
+                .append("name", hospital.getHospitalName()) // <-- updated
                 .append("registrationNumber", hospital.getRegistrationNumber())
                 .append("hospitalType", hospital.getHospitalType())
                 .append("hospitalCategory", hospital.getHospitalCategory())
                 .append("establishmentDate", hospital.getEstablishmentDate())
                 .append("email", hospital.getEmail())
-                .append("contactNumber", hospital.getContactNumber())
+                .append("contact", hospital.getContactNumber()) // <-- updated
                 .append("alternateContactNumber", hospital.getAlternateContactNumber())
                 .append("websiteUrl", hospital.getWebsiteUrl())
-                .append("addressLine1", hospital.getAddressLine1())
-                .append("addressLine2", hospital.getAddressLine2())
+                .append("address", hospital.getAddressLine1()) // simplified
                 .append("city", hospital.getCity())
                 .append("state", hospital.getState())
                 .append("pinCode", hospital.getPinCode())

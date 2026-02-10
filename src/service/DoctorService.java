@@ -48,6 +48,7 @@ public class DoctorService {
             doc.put("department", d.getDepartment());
             doc.put("tempPassword", d.getTempPassword());
             doc.put("hospitalUsername", SessionManager.getHospitalUsername());
+            
 
             getCollection().insertOne(doc);
             return true;
@@ -179,4 +180,34 @@ public class DoctorService {
         ).into(new ArrayList<>());
     }
 
+    // ==========================
+    //  Get Doctors by Hospital
+    // ==========================
+    public static List<Doctor> getDoctorsByHospital(String hospitalUsername) {
+
+        MongoCollection<Document> collection
+                = MongoConnection.getDatabase()
+                        .getCollection("doctors");
+
+        List<Doctor> doctorList = new ArrayList<>();
+
+        List<Document> docs = collection
+                .find(Filters.eq("hospitalUsername", hospitalUsername))
+                .into(new ArrayList<>());
+
+        for (Document doc : docs) {
+
+            Doctor d = new Doctor();
+
+            d.setDoctorId(doc.getString("doctorId"));
+            d.setFullName(doc.getString("fullName"));
+            d.setSpecialization(doc.getString("specialization"));
+            d.setContact(doc.getString("contact"));
+            d.setEmail(doc.getString("email"));
+
+            doctorList.add(d);
+        }
+
+        return doctorList;
+    }
 }

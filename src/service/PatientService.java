@@ -8,7 +8,9 @@ import com.mongodb.client.model.Updates;
 import com.mongodb.client.result.UpdateResult;
 import db.MongoConnection;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import model.Patient;
 import org.bson.Document;
 
@@ -157,4 +159,194 @@ public class PatientService {
         ).first();
     }
 
+    public static int getHospitalVisitCount(String patientAadhaar) {
+
+        Set<String> uniqueHospitals = new HashSet<>();
+
+        MongoCollection<Document> prescriptionCol
+                = MongoConnection.getCollection("prescriptions");
+
+        MongoCollection<Document> doctorCol
+                = MongoConnection.getCollection("doctors");
+
+        // Get all prescriptions of patient
+        FindIterable<Document> prescriptions
+                = prescriptionCol.find(new Document("patientAadhaar", patientAadhaar));
+
+        for (Document prescription : prescriptions) {
+
+            String doctorName = prescription.getString("doctorName");
+
+            if (doctorName != null) {
+
+                // Find doctor document
+                Document doctor = doctorCol.find(
+                        new Document("fullName", doctorName)).first();
+
+                if (doctor != null) {
+
+                    String hospitalUsername = doctor.getString("hospitalUsername");
+
+                    if (hospitalUsername != null) {
+                        uniqueHospitals.add(hospitalUsername);
+                    }
+                }
+            }
+        }
+
+        return uniqueHospitals.size();
+    }
+
+    //dr consultation count
+    public static int getConsultedDoctorCount(String patientAadhaar) {
+
+        Set<String> uniqueDoctors = new HashSet<>();
+
+        MongoCollection<Document> prescriptionCol
+                = MongoConnection.getCollection("prescriptions");
+
+        FindIterable<Document> prescriptions
+                = prescriptionCol.find(new Document("patientAadhaar", patientAadhaar));
+
+        for (Document prescription : prescriptions) {
+
+            String doctorName = prescription.getString("doctorName");
+
+            if (doctorName != null) {
+                uniqueDoctors.add(doctorName);
+            }
+        }
+
+        return uniqueDoctors.size();
+    }
+
+    //medical records count
+    public static int getTotalMedicalRecordCount(String patientAadhaar) {
+
+        MongoCollection<Document> recordsCol
+                = MongoConnection.getCollection("medical_reports");
+
+        long count = recordsCol.countDocuments(
+                new Document("patientAadhaar", patientAadhaar));
+
+        return (int) count;
+    }
+
+    //fetch patients acivity :
+    public static List<Object[]> getPatientRecentActivities(String patientAadhaar) {
+
+        List<Activity> activities = new ArrayList<>();
+
+        MongoCollection<Document> prescriptionCol
+                = MongoConnection.getCollection("prescriptions");
+
+        MongoCollection<Document> doctorCol
+                = MongoConnection.getCollection("doctors");
+
+        MongoCollection<Document> hospitalCol
+                = MongoConnection.getCollection("hospitals");
+
+        MongoCollection<Document> recordCol
+                = MongoConnection.getCollection("medical_reports");
+
+        // 🔹 Prescription Activities
+        FindIterable<Document> prescriptions
+                = prescriptionCol.find(new Document("patientAadhaar", patientAadhaar));
+
+        for (Document prescription : prescriptions) {
+
+            String doctorName = prescription.getString("doctorName");
+            String dateStr = prescription.getString("date"); // yyyy-MM-dd
+
+            Document doctor = doctorCol.find(
+                    new Document("fullName", doctorName)).first();
+
+            String hospitalName = "";
+
+            if (doctor != null) {
+                String hospitalUsername = doctor.getString("hospitalUsername");
+
+                Document hospital = hospitalCol.find(
+                        new Document("username", hospitalUsername)).first();
+
+                if (hospital != null) {
+                    hospitalName = hospital.getString("hospitalName");
+                }
+            }
+
+            String activityText
+                    = "Consultation with Dr. " + doctorName
+                    + "\n" + hospitalName
+                    + "\nUpdated by: Doctor (" + doctorName + ")";
+
+            // convert to LocalDateTime
+            java.time.LocalDateTime date
+                    = java.time.LocalDate.parse(dateStr)
+                            .atStartOfDay();
+
+            activities.add(new Activity(activityText, date));
+        }
+
+        // 🔹 Medical Record Activities
+        FindIterable<Document> records
+                = recordCol.find(new Document("patientAadhaar", patientAadhaar));
+
+        for (Document record : records) {
+
+            String type = record.getString("reportType");
+            String uploadDateStr = record.getString("uploadDate");
+            // format: 01 Feb 2026, 12:38 PM
+
+            String role = record.getString("uploadedByRole");
+            String name = record.getString("uploadedByName");
+
+            if (role == null) {
+                role = "Unknown";
+            }
+            if (name == null) {
+                name = "Unknown";
+            }
+
+            String activityText
+                    = "Medical Record Uploaded: " + type
+                    + "\nUpdated by: " + role + " (" + name + ")";
+
+            java.time.format.DateTimeFormatter formatter
+                    = java.time.format.DateTimeFormatter
+                            .ofPattern("dd MMM yyyy, hh:mm a");
+
+            java.time.LocalDateTime date
+                    = java.time.LocalDateTime.parse(uploadDateStr, formatter);
+
+            activities.add(new Activity(activityText, date));
+        }
+
+        // 🔥 SORT PROPERLY
+        activities.sort((a, b) -> b.date.compareTo(a.date));
+
+        List<Object[]> finalList = new ArrayList<>();
+
+        java.time.format.DateTimeFormatter outputFormatter
+                = java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy");
+
+        for (Activity act : activities) {
+
+            String formattedDate = act.date.format(outputFormatter);
+
+            finalList.add(new Object[]{act.text, formattedDate});
+        }
+
+        return finalList;
+    }
+
+    private static class Activity {
+
+        String text;
+        java.time.LocalDateTime date;
+
+        Activity(String text, java.time.LocalDateTime date) {
+            this.text = text;
+            this.date = date;
+        }
+    }
 }

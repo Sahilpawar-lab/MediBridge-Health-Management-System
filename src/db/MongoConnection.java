@@ -3,6 +3,8 @@ package db;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.MongoCollection;
+import org.bson.Document;
 
 public class MongoConnection {
 
@@ -14,5 +16,10 @@ public class MongoConnection {
             database = client.getDatabase("medibridge_db");
         }
         return database;
+    }
+
+    // ✅ ADD THIS METHOD
+    public static MongoCollection<Document> getCollection(String collectionName) {
+        return getDatabase().getCollection(collectionName);
     }
 }

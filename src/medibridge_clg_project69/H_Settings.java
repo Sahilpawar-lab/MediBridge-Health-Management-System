@@ -5,6 +5,11 @@
  */
 package medibridge_clg_project69;
 
+import javax.swing.JOptionPane;
+import org.bson.Document;
+import service.HospitalService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -16,6 +21,75 @@ public class H_Settings extends javax.swing.JPanel {
      */
     public H_Settings() {
         initComponents();
+        loadHospitalData();
+        loadDoctorCount();
+    }
+
+    private void loadHospitalData() {
+
+        String hospitalUsername
+                = SessionManager.getHospitalUsername();
+
+        Document hospital
+                = HospitalService.getHospitalByUsername(
+                        hospitalUsername
+                );
+
+        if (hospital != null) {
+
+            // ======================
+            // Load Hospital Name
+            // ======================
+            hName.setText(
+                    hospital.getString("hospitalName")
+            );
+
+            // ======================
+            // Combine Full Address
+            // ======================
+            String line1 = hospital.getString("addressLine1");
+            String line2 = hospital.getString("addressLine2");
+            String city = hospital.getString("city");
+            String state = hospital.getString("state");
+            String pin = hospital.getString("pinCode");
+            String country = hospital.getString("country");
+
+            String fullAddress
+                    = line1 + ", "
+                    + line2 + ", "
+                    + city + ", "
+                    + state + " - "
+                    + pin + ", "
+                    + country;
+
+            hAddess.setText(fullAddress);
+
+            // ======================
+            // Editable Fields
+            // ======================
+            hContact.setText(
+                    hospital.getString("contactNumber")
+            );
+
+            hEmail.setText(
+                    hospital.getString("email")
+            );
+        }
+    }
+
+    private void loadDoctorCount() {
+
+        String hospitalUsername
+                = SessionManager.getHospitalUsername();
+
+        long count
+                = HospitalService.getDoctorCount(
+                        hospitalUsername
+                );
+
+        hospitalDrCount.setText(
+                String.valueOf(count)
+        );
     }
 
     /**
@@ -33,23 +107,22 @@ public class H_Settings extends javax.swing.JPanel {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        hName = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
+        hAddess = new javax.swing.JTextArea();
         jLabel7 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        hContact = new javax.swing.JTextField();
         jLabel8 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
+        hEmail = new javax.swing.JTextField();
+        updateHospitalInfo = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
         addNewUSer = new javax.swing.JButton();
         drAccPanel = new javax.swing.JPanel();
-        jLabel11 = new javax.swing.JLabel();
+        hospitalDrCount = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(249, 250, 251));
         setBorder(javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(204, 204, 204)));
@@ -75,30 +148,41 @@ public class H_Settings extends javax.swing.JPanel {
         jLabel5.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel5.setText("Hospital Name");
 
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        hName.setEditable(false);
+        hName.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
         jLabel6.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel6.setText("Hospital Address");
 
-        jTextArea1.setColumns(20);
-        jTextArea1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextArea1.setRows(5);
-        jScrollPane1.setViewportView(jTextArea1);
+        hAddess.setEditable(false);
+        hAddess.setColumns(20);
+        hAddess.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        hAddess.setRows(5);
+        hAddess.setAutoscrolls(false);
+        hAddess.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        hAddess.setEnabled(false);
+        hAddess.setFocusable(false);
+        jScrollPane1.setViewportView(hAddess);
 
         jLabel7.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel7.setText("Contact Number");
 
-        jTextField2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        hContact.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
         jLabel8.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel8.setText("Email Address");
 
-        jTextField3.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        hEmail.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
-        jButton1.setBackground(new java.awt.Color(21, 93, 252));
-        jButton1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Save Changes");
+        updateHospitalInfo.setBackground(new java.awt.Color(21, 93, 252));
+        updateHospitalInfo.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        updateHospitalInfo.setForeground(new java.awt.Color(255, 255, 255));
+        updateHospitalInfo.setText("Save Changes");
+        updateHospitalInfo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                updateHospitalInfoActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout subSettingPanelLayout = new javax.swing.GroupLayout(subSettingPanel);
         subSettingPanel.setLayout(subSettingPanelLayout);
@@ -120,10 +204,10 @@ public class H_Settings extends javax.swing.JPanel {
                             .addComponent(jLabel5)
                             .addComponent(jLabel6)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 850, Short.MAX_VALUE)
-                            .addComponent(jTextField2)
-                            .addComponent(jTextField3)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jTextField1))))
+                            .addComponent(hContact)
+                            .addComponent(hEmail)
+                            .addComponent(updateHospitalInfo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(hName))))
                 .addGap(27, 27, 27))
         );
         subSettingPanelLayout.setVerticalGroup(
@@ -136,21 +220,21 @@ public class H_Settings extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(hName, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(28, 28, 28)
                 .addComponent(jLabel7)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(hContact, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel8)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(hEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(updateHospitalInfo, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(30, Short.MAX_VALUE))
         );
 
@@ -168,13 +252,18 @@ public class H_Settings extends javax.swing.JPanel {
         addNewUSer.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         addNewUSer.setForeground(new java.awt.Color(255, 255, 255));
         addNewUSer.setText("Add New User");
+        addNewUSer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addNewUSerActionPerformed(evt);
+            }
+        });
 
         drAccPanel.setBackground(new java.awt.Color(240, 253, 244));
         drAccPanel.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(240, 253, 244), 2, true));
 
-        jLabel11.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        jLabel11.setForeground(new java.awt.Color(116, 133, 77));
-        jLabel11.setText("248");
+        hospitalDrCount.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        hospitalDrCount.setForeground(new java.awt.Color(116, 133, 77));
+        hospitalDrCount.setText("248");
 
         jLabel12.setFont(new java.awt.Font("Verdana", 0, 24)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(116, 133, 77));
@@ -187,7 +276,7 @@ public class H_Settings extends javax.swing.JPanel {
             .addGroup(drAccPanelLayout.createSequentialGroup()
                 .addGap(21, 21, 21)
                 .addGroup(drAccPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(hospitalDrCount, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 207, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -195,16 +284,11 @@ public class H_Settings extends javax.swing.JPanel {
             drAccPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(drAccPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(hospitalDrCount, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(21, Short.MAX_VALUE))
         );
-
-        jButton2.setBackground(new java.awt.Color(243, 244, 246));
-        jButton2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(62, 66, 88));
-        jButton2.setText("View All Users");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -216,8 +300,7 @@ public class H_Settings extends javax.swing.JPanel {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(drAccPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(addNewUSer, javax.swing.GroupLayout.DEFAULT_SIZE, 512, Short.MAX_VALUE)
-                    .addComponent(jLabel10)
-                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jLabel10))
                 .addGap(25, 25, 25))
         );
         jPanel1Layout.setVerticalGroup(
@@ -229,8 +312,6 @@ public class H_Settings extends javax.swing.JPanel {
                 .addComponent(jLabel9)
                 .addGap(18, 18, 18)
                 .addComponent(addNewUSer, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(drAccPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(28, 28, 28))
@@ -266,15 +347,55 @@ public class H_Settings extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void addNewUSerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addNewUSerActionPerformed
+        // TODO add your handling code here:
+        PatientRegistration ptR = new PatientRegistration();
+        ptR.setSize(1153, 1102);
+        ptR.setResizable(false);
+        ptR.setVisible(true);
+    }//GEN-LAST:event_addNewUSerActionPerformed
+
+    private void updateHospitalInfoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateHospitalInfoActionPerformed
+        // TODO add your handling code here:
+        String contact = hContact.getText();
+        String email = hEmail.getText();
+
+        if (contact.isEmpty() || email.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Contact and Email cannot be empty");
+            return;
+        }
+
+        String hospitalUsername
+                = SessionManager.getHospitalUsername();
+
+        boolean updated
+                = HospitalService.updateHospitalInfo(
+                        hospitalUsername,
+                        contact,
+                        email
+                );
+
+        if (updated) {
+            JOptionPane.showMessageDialog(this,
+                    "Contact & Email Updated Successfully");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Update Failed");
+        }
+    }//GEN-LAST:event_updateHospitalInfoActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addNewUSer;
     private javax.swing.JPanel drAccPanel;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JTextArea hAddess;
+    private javax.swing.JTextField hContact;
+    private javax.swing.JTextField hEmail;
+    private javax.swing.JTextField hName;
+    private javax.swing.JLabel hospitalDrCount;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -286,10 +407,7 @@ public class H_Settings extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextArea jTextArea1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
     private javax.swing.JPanel subSettingPanel;
+    private javax.swing.JButton updateHospitalInfo;
     // End of variables declaration//GEN-END:variables
 }
