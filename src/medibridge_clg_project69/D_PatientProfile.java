@@ -212,7 +212,7 @@ public class D_PatientProfile extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jButton3 = new javax.swing.JButton();
+        ViewSurgicalHistory = new javax.swing.JButton();
         jLabel6 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         DoctorPatientProfile_PTable = new javax.swing.JTable();
@@ -253,13 +253,13 @@ public class D_PatientProfile extends javax.swing.JFrame {
         jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-email-24.png"))); // NOI18N
         jLabel5.setText("sahil.pawar@email.com");
 
-        jButton3.setBackground(new java.awt.Color(255, 255, 255));
-        jButton3.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-eye-25.png"))); // NOI18N
-        jButton3.setText("View Surgical History");
-        jButton3.addActionListener(new java.awt.event.ActionListener() {
+        ViewSurgicalHistory.setBackground(new java.awt.Color(255, 255, 255));
+        ViewSurgicalHistory.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        ViewSurgicalHistory.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-eye-25.png"))); // NOI18N
+        ViewSurgicalHistory.setText("View Surgical History");
+        ViewSurgicalHistory.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton3ActionPerformed(evt);
+                ViewSurgicalHistoryActionPerformed(evt);
             }
         });
 
@@ -284,7 +284,7 @@ public class D_PatientProfile extends javax.swing.JFrame {
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel1)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(ViewSurgicalHistory, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(39, 39, 39))))
         );
         jPanel2Layout.setVerticalGroup(
@@ -293,7 +293,7 @@ public class D_PatientProfile extends javax.swing.JFrame {
                 .addGap(40, 40, 40)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 43, Short.MAX_VALUE)
-                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 43, Short.MAX_VALUE))
+                    .addComponent(ViewSurgicalHistory, javax.swing.GroupLayout.DEFAULT_SIZE, 43, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
@@ -440,12 +440,12 @@ public class D_PatientProfile extends javax.swing.JFrame {
         pg.setResizable(false);
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+    private void ViewSurgicalHistoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ViewSurgicalHistoryActionPerformed
         // TODO add your handling code here:
         viewSurgery vsur = new viewSurgery();
         vsur.setSize(980, 950);
         vsur.setVisible(true);
-    }//GEN-LAST:event_jButton3ActionPerformed
+    }//GEN-LAST:event_ViewSurgicalHistoryActionPerformed
 
     /**
      * @param args the command line arguments
@@ -485,8 +485,8 @@ public class D_PatientProfile extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable DoctorPatientProfile_PTable;
     private javax.swing.JTable DoctorPatientProfile_RTable;
+    private javax.swing.JButton ViewSurgicalHistory;
     private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

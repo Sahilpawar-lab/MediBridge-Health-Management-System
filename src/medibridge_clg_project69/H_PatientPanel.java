@@ -14,7 +14,6 @@ import service.HospitalService;
 import util.SessionManager;
 import javax.swing.JOptionPane;
 
-
 /**
  *
  * @author SAHIL PAWAR
@@ -37,79 +36,121 @@ public class H_PatientPanel extends javax.swing.JPanel {
         loadPatientsIntoTable();
 
         //Constructor :
-         TableActionEvent event=new TableActionEvent() {
+        TableActionEvent event = new TableActionEvent() {
             @Override
             public void ViewDPR(int row) {
-            Patient_ViewProfile pvp=new Patient_ViewProfile();
-            pvp.setVisible(true);
-            pvp.setSize(1320, 1125);
+
+                if (patientManagementTable.isEditing()) {
+                    patientManagementTable.getCellEditor().stopCellEditing();
+                }
+
+                DefaultTableModel model
+                        = (DefaultTableModel) patientManagementTable.getModel();
+
+                String patientId = model.getValueAt(row, 0).toString();
+
+                Patient patient = PatientService.getPatientByIdModel(patientId);
+
+                if (patient == null) {
+                    JOptionPane.showMessageDialog(null,
+                            "Patient data not found!");
+                    return;
+                }
+
+                Patient_ViewProfile pvp
+                        = new Patient_ViewProfile(patient);
+
+                pvp.setSize(1320, 1125);
+                pvp.setLocationRelativeTo(null);
+                pvp.setVisible(true);
             }
 
             @Override
             public void EditDPR(int row) {
-            Patient_Profile pp=new Patient_Profile();
-            pp.setVisible(true);
-            pp.setSize(1320, 1125);
+
+                if (patientManagementTable.isEditing()) {
+                    patientManagementTable.getCellEditor().stopCellEditing();
+                }
+
+                DefaultTableModel model
+                        = (DefaultTableModel) patientManagementTable.getModel();
+
+                String patientId = model.getValueAt(row, 0).toString();
+
+                Patient patient = PatientService.getPatientByIdModel(patientId);
+
+                if (patient == null) {
+                    JOptionPane.showMessageDialog(null,
+                            "Patient data not found!");
+                    return;
+                }
+
+                Patient_Profile pp = new Patient_Profile(patient);
+                pp.setSize(1320, 1125);
+                pp.setLocationRelativeTo(null);
+                pp.setVisible(true);
             }
 
             @Override
-   public void DeleteDPR(int row) {
+            public void DeleteDPR(int row) {
 
-    if(patientManagementTable.isEditing()){
-        patientManagementTable.getCellEditor().stopCellEditing();
-    }
+                if (patientManagementTable.isEditing()) {
+                    patientManagementTable.getCellEditor().stopCellEditing();
+                }
 
-    DefaultTableModel model = (DefaultTableModel) patientManagementTable.getModel();
-    String patientId = model.getValueAt(row, 0).toString();
+                DefaultTableModel model = (DefaultTableModel) patientManagementTable.getModel();
+                String patientId = model.getValueAt(row, 0).toString();
 
-    // Step 1: Confirm
-    int choice = JOptionPane.showConfirmDialog(
-        null,
-        "Are you sure you want to delete this patient?",
-        "Confirm Delete",
-        JOptionPane.YES_NO_OPTION
-    );
+                // Step 1: Confirm
+                int choice = JOptionPane.showConfirmDialog(
+                        null,
+                        "Are you sure you want to delete this patient?",
+                        "Confirm Delete",
+                        JOptionPane.YES_NO_OPTION
+                );
 
-    if (choice != JOptionPane.YES_OPTION) return;
+                if (choice != JOptionPane.YES_OPTION) {
+                    return;
+                }
 
-    // Step 2: Ask hospital password
-    String password = JOptionPane.showInputDialog(
-        null,
-        "Enter Hospital Admin Password:",
-        "Security Check",
-        JOptionPane.WARNING_MESSAGE
-    );
+                // Step 2: Ask hospital password
+                String password = JOptionPane.showInputDialog(
+                        null,
+                        "Enter Hospital Admin Password:",
+                        "Security Check",
+                        JOptionPane.WARNING_MESSAGE
+                );
 
-    if (password == null || password.isEmpty()) {
-        JOptionPane.showMessageDialog(null, "Deletion cancelled");
-        return;
-    }
+                if (password == null || password.isEmpty()) {
+                    JOptionPane.showMessageDialog(null, "Deletion cancelled");
+                    return;
+                }
 
-    // Step 3: Verify hospital
-    String hospitalUsername = SessionManager.getHospitalUsername();
-    boolean verified = HospitalService.loginHospital(hospitalUsername, password);
+                // Step 3: Verify hospital
+                String hospitalUsername = SessionManager.getHospitalUsername();
+                boolean verified = HospitalService.loginHospital(hospitalUsername, password);
 
-    if (!verified) {
-        JOptionPane.showMessageDialog(null, "Invalid password!");
-        return;
-    }
+                if (!verified) {
+                    JOptionPane.showMessageDialog(null, "Invalid password!");
+                    return;
+                }
 
-    // Step 4: Delete from DB
-    boolean deleted = PatientService.deletePatientById(patientId);
+                // Step 4: Delete from DB
+                boolean deleted = PatientService.deletePatientById(patientId);
 
-    if (deleted) {
-        model.removeRow(row);
-        JOptionPane.showMessageDialog(null, "Patient deleted successfully");
-    } else {
-        JOptionPane.showMessageDialog(null, "Failed to delete patient");
-    }
-    }
+                if (deleted) {
+                    model.removeRow(row);
+                    JOptionPane.showMessageDialog(null, "Patient deleted successfully");
+                } else {
+                    JOptionPane.showMessageDialog(null, "Failed to delete patient");
+                }
+            }
 
         };
-                
+
         patientManagementTable.getColumnModel().getColumn(7).setCellRenderer(new TableActionCellRender());
         patientManagementTable.getColumnModel().getColumn(7).setCellEditor(new TableActionCellEditor(event));
-        
+
     }
 
     private void setActiveTopButton(javax.swing.JButton activeBtn) {
@@ -128,25 +169,25 @@ public class H_PatientPanel extends javax.swing.JPanel {
     //Load users data in table >>
     private void loadPatientsIntoTable() {
 
-    DefaultTableModel model = (DefaultTableModel) patientManagementTable.getModel();
-    model.setRowCount(0); // clear table
+        DefaultTableModel model = (DefaultTableModel) patientManagementTable.getModel();
+        model.setRowCount(0); // clear table
 
-    List<Patient> patients = PatientService.getAllPatients();
+        List<Patient> patients = PatientService.getAllPatients();
 
-    for (Patient p : patients) {
-        Object[] row = {
-            p.getPatientId(),
-            p.getFullName(),
-            p.getAadhaar(),
-            p.getDob(),
-            p.getGender(),
-            p.getContact(),
-            "Yes",
-            "Actions"
-        };
-        model.addRow(row);
+        for (Patient p : patients) {
+            Object[] row = {
+                p.getPatientId(),
+                p.getFullName(),
+                p.getAadhaar(),
+                p.getDob(),
+                p.getGender(),
+                p.getContact(),
+                "Yes",
+                "Actions"
+            };
+            model.addRow(row);
+        }
     }
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -160,7 +201,7 @@ public class H_PatientPanel extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jTextField1 = new javax.swing.JTextField();
+        patentAadharNumber = new javax.swing.JTextField();
         addPt = new javax.swing.JButton();
         searchPt = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -179,9 +220,9 @@ public class H_PatientPanel extends javax.swing.JPanel {
 
         jPanel1.setBackground(new java.awt.Color(245, 245, 245));
 
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField1.setToolTipText("Search by name, Aadhaar number, contact or ID\n");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
+        patentAadharNumber.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        patentAadharNumber.setToolTipText("Search by name, Aadhaar number, contact or ID\n");
+        patentAadharNumber.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
 
         addPt.setBackground(new java.awt.Color(243, 244, 246));
         addPt.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
@@ -209,7 +250,7 @@ public class H_PatientPanel extends javax.swing.JPanel {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(27, 27, 27)
-                .addComponent(jTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 952, Short.MAX_VALUE)
+                .addComponent(patentAadharNumber, javax.swing.GroupLayout.DEFAULT_SIZE, 952, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
                 .addComponent(searchPt, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(35, 35, 35)
@@ -222,7 +263,7 @@ public class H_PatientPanel extends javax.swing.JPanel {
                 .addGap(25, 25, 25)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                     .addComponent(addPt, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1)
+                    .addComponent(patentAadharNumber)
                     .addComponent(searchPt, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(25, 25, 25))
         );
@@ -294,6 +335,29 @@ public class H_PatientPanel extends javax.swing.JPanel {
     private void searchPtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchPtActionPerformed
         // TODO add your handling code here:
         setActiveTopButton(searchPt);
+        setActiveTopButton(searchPt);
+
+        String aadhaar = patentAadharNumber.getText().trim();
+
+        if (aadhaar.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter Aadhaar number.");
+            return;
+        }
+
+        Patient patient = PatientService.getPatientByAadhaar(aadhaar);
+
+        if (patient == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Patient not found.");
+            return;
+        }
+
+        Patient_Profile pp = new Patient_Profile(patient);
+        pp.setSize(1320, 1125);
+        pp.setLocationRelativeTo(null);
+        pp.setVisible(true);
+        patentAadharNumber.setText("");
 
         // Your search logic here
         // filterDoctorTable();
@@ -303,13 +367,21 @@ public class H_PatientPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
         setActiveTopButton(addPt);
 
-        //patient Registration Form
-        PatientRegistration ptR = new PatientRegistration();
-        ptR.setSize(1153, 1102);
-        ptR.setResizable(false);
-        ptR.setVisible(true);
-        // Your search logic here
-        // filterDoctorTable();
+    PatientRegistration ptR =
+            new PatientRegistration(() -> {
+
+                // Refresh patient table in this panel
+                loadPatientsIntoTable();
+
+                // Refresh dashboard
+                if (SessionManager.getHospitalDashboard() != null) {
+                    SessionManager.getHospitalDashboard().refreshDashboard();
+                }
+            });
+
+    ptR.setSize(1153, 1102);
+    ptR.setResizable(false);
+    ptR.setVisible(true);
     }//GEN-LAST:event_addPtActionPerformed
 
 
@@ -319,7 +391,7 @@ public class H_PatientPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField patentAadharNumber;
     private javax.swing.JTable patientManagementTable;
     private javax.swing.JButton searchPt;
     // End of variables declaration//GEN-END:variables

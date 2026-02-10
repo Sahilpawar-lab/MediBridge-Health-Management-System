@@ -5,7 +5,14 @@
  */
 package medibridge_clg_project69;
 
+import java.awt.Desktop;
+import java.io.File;
+import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.Patient;
+import org.bson.Document;
+import service.PatientService;
 
 /**
  *
@@ -13,48 +20,293 @@ import javax.swing.JOptionPane;
  */
 public class Patient_ViewProfile extends javax.swing.JFrame {
 
+    private String currentPatientId;
+    private List<Document> prescriptionList;
+    private List<Document> reportList;
+    
+
     /**
      * Creates new form Patient_ViewProfile
      */
     public Patient_ViewProfile() {
         initComponents();
-        
+
         // Event for Prescription Table
-   Patient_TableActionEvent PprescriptionEvent = new Patient_TableActionEvent() {
+        Patient_TableActionEvent PprescriptionEvent
+                = new Patient_TableActionEvent() {
+
+            @Override
+            public void onviewRP(int row) {
+
+                if (prescriptionList == null
+                        || row >= prescriptionList.size()) {
+                    return;
+                }
+
+                Document selectedPrescription
+                        = prescriptionList.get(row);
+
+                new P_PrescriptionPreview(selectedPrescription)
+                        .setVisible(true);
+            }
+        };
+
+        Patient_TableActionEvent PreportEvent
+                = new Patient_TableActionEvent() {
+
+            @Override
+            public void onviewRP(int row) {
+
+                if (reportList == null || row >= reportList.size()) {
+                    return;
+                }
+
+                String filePath = reportList
+                        .get(row)
+                        .getString("filePath");
+
+                if (filePath == null || filePath.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Report file not found!",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                    return;
+                }
+
+                try {
+
+                    File file = new File(filePath);
+
+                    if (!file.exists()) {
+                        JOptionPane.showMessageDialog(
+                                null,
+                                "PDF file does not exist at location:\n" + filePath,
+                                "File Missing",
+                                JOptionPane.ERROR_MESSAGE
+                        );
+                        return;
+                    }
+
+                    Desktop.getDesktop().open(file);
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Unable to open PDF",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+        };
+
+        // Apply to Prescription Table (column 4)
+        PatientProfile_PTable.getColumnModel().getColumn(4)
+                .setCellRenderer(new Patient_TableActionCellRender());
+        PatientProfile_PTable.getColumnModel().getColumn(4)
+                .setCellEditor(new Patient_TableActionCellEditor(PprescriptionEvent));
+
+        // Apply to Report Table (column 3)
+        PatientProfile_RTable.getColumnModel().getColumn(3)
+                .setCellRenderer(new Patient_TableActionCellRender());
+        PatientProfile_RTable.getColumnModel().getColumn(3)
+                .setCellEditor(new Patient_TableActionCellEditor(PreportEvent));
+    }
+
+    public Patient_ViewProfile(Patient patient) {
+        initComponents();
+
+        if (patient != null) {
+            currentPatientId = patient.getPatientId();
+            loadPatientData(patient);
+            loadPrescriptionTable(currentPatientId);
+            loadReportTable(currentPatientId);
+        }
+
+        setupTableActions(); // move event setup here
+    }
+
+    private void loadPatientData(Patient p) {
+
+        if (p == null) {
+            return;
+        }
+
+        // Top blue header section
+        jLabel1.setText(p.getFullName());      // Name
+        jLabel3.setText(p.getDob());           // DOB
+        jLabel2.setText(p.getContact());       // Phone
+        jLabel5.setText(p.getEmail());         // Email
+
+        //If you calculate age separately, set here
+        jLabel4.setText("Age: " + calculateAge(p.getDob()));
+    }
+
+    private int calculateAge(String dob) {
+
+        try {
+
+            if (dob == null || dob.isEmpty()) {
+                return 0;
+            }
+
+            java.time.format.DateTimeFormatter formatter
+                    = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+            java.time.LocalDate birthDate
+                    = java.time.LocalDate.parse(dob, formatter);
+
+            java.time.LocalDate today
+                    = java.time.LocalDate.now();
+
+            return java.time.Period
+                    .between(birthDate, today)
+                    .getYears();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
+    private void loadPrescriptionTable(String patientId) {
+
+        DefaultTableModel model
+                = (DefaultTableModel) PatientProfile_PTable.getModel();
+
+        model.setRowCount(0);
+
+        prescriptionList
+                = PatientService.getPrescriptionsByPatientId(patientId);
+
+        for (Document doc : prescriptionList) {
+
+            List<Document> medicines
+                    = (List<Document>) doc.get("medicines");
+
+            if (medicines != null) {
+                for (Document med : medicines) {
+
+                    model.addRow(new Object[]{
+                        doc.getString("doctorName"),
+                        med.getString("name"),
+                        med.getString("dosage") + " ("
+                        + med.getString("duration") + ")",
+                        doc.getString("date"),
+                        "View"
+                    });
+                }
+            }
+        }
+    }
+
+    private void loadReportTable(String patientId) {
+
+        DefaultTableModel model
+                = (DefaultTableModel) PatientProfile_RTable.getModel();
+
+        model.setRowCount(0);
+
+        reportList
+                = PatientService.getReportsByPatientId(patientId);
+
+        for (Document doc : reportList) {
+
+            model.addRow(new Object[]{
+                doc.getString("reportType"),
+                doc.getString("fileName"),
+                doc.getString("uploadDate"),
+                "View"
+            });
+        }
+    }
+
+    private void setupTableActions() {
+
+        Patient_TableActionEvent PprescriptionEvent
+                = new Patient_TableActionEvent() {
+
+            @Override
+            public void onviewRP(int row) {
+
+                DefaultTableModel model
+                        = (DefaultTableModel) PatientProfile_PTable.getModel();
+
+                String doctorName = model.getValueAt(row, 0).toString();
+                String medication = model.getValueAt(row, 1).toString();
+                String dosage = model.getValueAt(row, 2).toString();
+                String date = model.getValueAt(row, 3).toString();
+
+                JOptionPane.showMessageDialog(
+                        null,
+                        "Doctor: " + doctorName
+                        + "\nMedication: " + medication
+                        + "\nDosage: " + dosage
+                        + "\nDate: " + date,
+                        "Prescription Details",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        };
+
+        Patient_TableActionEvent PreportEvent = new Patient_TableActionEvent() {
     @Override
     public void onviewRP(int row) {
-        JOptionPane.showMessageDialog(
-            null,
-            "Prescription row clicked: " + row,
-            "Prescription",
-            JOptionPane.INFORMATION_MESSAGE
-        );
+
+        try {
+
+            if (reportList == null || reportList.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "No reports found.");
+                return;
+            }
+
+            Document selectedReport = reportList.get(row);
+
+            String filePath = selectedReport.getString("filePath");
+
+            if (filePath == null || filePath.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "File path not found.");
+                return;
+            }
+
+            // Fix Windows path issue
+            filePath = filePath.replace("\\", "/");
+
+            java.io.File file = new java.io.File(filePath);
+
+            if (!file.exists()) {
+                JOptionPane.showMessageDialog(
+                        null,
+                        "File not found:\n" + file.getAbsolutePath()
+                );
+                return;
+            }
+
+            // Open file (PDF / JPG / any format)
+            java.awt.Desktop.getDesktop().open(file);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Error opening file."
+            );
+        }
     }
 };
 
-Patient_TableActionEvent PreportEvent = new Patient_TableActionEvent() {
-    @Override
-    public void onviewRP(int row) {
-        JOptionPane.showMessageDialog(
-            null,
-            "Report row clicked: " + row,
-            "Medical Report",
-            JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-};
+        PatientProfile_PTable.getColumnModel().getColumn(4)
+                .setCellRenderer(new Patient_TableActionCellRender());
+        PatientProfile_PTable.getColumnModel().getColumn(4)
+                .setCellEditor(new Patient_TableActionCellEditor(PprescriptionEvent));
 
-    // Apply to Prescription Table (column 4)
-    PatientProfile_PTable.getColumnModel().getColumn(4)
-        .setCellRenderer(new Patient_TableActionCellRender());
-    PatientProfile_PTable.getColumnModel().getColumn(4)
-        .setCellEditor(new Patient_TableActionCellEditor(PprescriptionEvent));
-
-    // Apply to Report Table (column 3)
-    PatientProfile_RTable.getColumnModel().getColumn(3)
-        .setCellRenderer(new Patient_TableActionCellRender());
-    PatientProfile_RTable.getColumnModel().getColumn(3)
-        .setCellEditor(new Patient_TableActionCellEditor(PreportEvent));
+        PatientProfile_RTable.getColumnModel().getColumn(3)
+                .setCellRenderer(new Patient_TableActionCellRender());
+        PatientProfile_RTable.getColumnModel().getColumn(3)
+                .setCellEditor(new Patient_TableActionCellEditor(PreportEvent));
     }
 
     /**

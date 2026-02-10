@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
+import model.Patient;
 
 /**
  *
@@ -23,11 +24,21 @@ import javax.swing.JOptionPane;
  */
 public class P_UploadReportpan extends javax.swing.JFrame {
 
+    private Runnable refreshCallback;
     File selectedFile;
+    private Patient patient;
 
     /**
      * Creates new form P_UploadReportpan
      */
+    // Used from Hospital (Patient_Profile)
+    public P_UploadReportpan(Patient patient, Runnable refreshCallback) {
+        initComponents();
+        this.patient = patient;
+        this.refreshCallback = refreshCallback;
+    }
+
+// Used from Patient Dashboard
     public P_UploadReportpan() {
         initComponents();
     }
@@ -266,8 +277,16 @@ public class P_UploadReportpan extends javax.swing.JFrame {
             File destFile = new File(destDir + selectedFile.getName());
             Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-            String aadhaar = SessionManager.getPatientAadhaar();
-            String username = SessionManager.getPatientUsername();
+            String aadhaar;
+            String username;
+
+            if (patient != null) {
+                aadhaar = patient.getAadhaar();
+                username = patient.getUsername();
+            } else {
+                aadhaar = SessionManager.getPatientAadhaar();
+                username = SessionManager.getPatientUsername();
+            }
             String reportType = reporttype.getSelectedItem().toString();
 
             String time = LocalDateTime.now()
@@ -282,12 +301,27 @@ public class P_UploadReportpan extends javax.swing.JFrame {
                     .append("filePath", destFile.getAbsolutePath())
                     .append("uploadDate", time);
 
-            MedicalReportService.addReport(
-                    doc,
-                    "Patient",
-                    SessionManager.getPatientUsername()
-            );
+            String role = "";
+            String name = "";
+
+            if (SessionManager.getHospitalUsername() != null) {
+                role = "Hospital";
+                name = SessionManager.getHospitalUsername();
+
+            } else if (SessionManager.getDoctorName() != null) {
+                role = "Doctor";
+                name = SessionManager.getDoctorName();
+
+            } else if (SessionManager.getPatientUsername() != null) {
+                role = "Patient";
+                name = SessionManager.getPatientUsername();
+            }
+
+            MedicalReportService.addReport(doc, role, name);
             JOptionPane.showMessageDialog(this, "Report uploaded successfully");
+            if (refreshCallback != null) {
+                refreshCallback.run();
+            }
             this.dispose();
 
         } catch (Exception e) {

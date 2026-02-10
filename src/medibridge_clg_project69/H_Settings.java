@@ -7,6 +7,7 @@ package medibridge_clg_project69;
 
 import javax.swing.JOptionPane;
 import org.bson.Document;
+import service.ActivityService;
 import service.HospitalService;
 import util.SessionManager;
 
@@ -377,8 +378,21 @@ public class H_Settings extends javax.swing.JPanel {
                 );
 
         if (updated) {
+
+            // 🔥 LOG ACTIVITY
+            ActivityService.log(
+                    "Hospital Profile Update",
+                    "Hospital contact or email updated"
+            );
+
             JOptionPane.showMessageDialog(this,
                     "Contact & Email Updated Successfully");
+
+            // 🔥 Optional: refresh dashboard instantly
+            if (SessionManager.getHospitalDashboard() != null) {
+                SessionManager.getHospitalDashboard().refreshDashboard();
+            }
+
         } else {
             JOptionPane.showMessageDialog(this,
                     "Update Failed");

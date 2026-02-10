@@ -38,12 +38,56 @@ public class H_DoctorPanel extends javax.swing.JPanel {
         TableActionEvent event = new TableActionEvent() {
             @Override
             public void ViewDPR(int row) {
-                JOptionPane.showMessageDialog(null, "This is a text view", "Message", JOptionPane.INFORMATION_MESSAGE);
+
+                if (doctorManagementTable.isEditing()) {
+                    doctorManagementTable.getCellEditor().stopCellEditing();
+                }
+
+                DefaultTableModel model
+                        = (DefaultTableModel) doctorManagementTable.getModel();
+
+                // Doctor ID is in column 0
+                String doctorId = model.getValueAt(row, 0).toString();
+
+                // Fetch doctor full data from DB
+                Doctor doctor = DoctorService.getDoctorByIdModel(doctorId);
+
+                if (doctor == null) {
+                    JOptionPane.showMessageDialog(null,
+                            "Doctor data not found!");
+                    return;
+                }
+
+                DR_Profile profile = new DR_Profile(doctor);
+                profile.setSize(600, 550);
+                profile.setLocationRelativeTo(null);
+                profile.setVisible(true);
             }
 
             @Override
             public void EditDPR(int row) {
-                JOptionPane.showMessageDialog(null, "This is a text Edit", "Message", JOptionPane.INFORMATION_MESSAGE);
+
+                if (doctorManagementTable.isEditing()) {
+                    doctorManagementTable.getCellEditor().stopCellEditing();
+                }
+
+                DefaultTableModel model
+                        = (DefaultTableModel) doctorManagementTable.getModel();
+
+                String doctorId = model.getValueAt(row, 0).toString();
+
+                Doctor doctor = DoctorService.getDoctorByIdModel(doctorId);
+
+                if (doctor == null) {
+                    JOptionPane.showMessageDialog(null,
+                            "Doctor data not found!");
+                    return;
+                }
+
+                Dr_ProfileEdit editFrame = new Dr_ProfileEdit(doctor);
+                editFrame.setSize(1150, 820);
+                editFrame.setLocationRelativeTo(null);
+                editFrame.setVisible(true);
             }
 
             @Override
@@ -164,7 +208,7 @@ public class H_DoctorPanel extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jTextField1 = new javax.swing.JTextField();
+        drName = new javax.swing.JTextField();
         addDr = new javax.swing.JButton();
         searchDR = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -183,9 +227,9 @@ public class H_DoctorPanel extends javax.swing.JPanel {
 
         jPanel1.setBackground(new java.awt.Color(245, 245, 245));
 
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jTextField1.setToolTipText("Search Doctor by Name or ID");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
+        drName.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        drName.setToolTipText("Search Doctor by Name or ID");
+        drName.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 255), 2));
 
         addDr.setBackground(new java.awt.Color(243, 244, 246));
         addDr.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
@@ -213,7 +257,7 @@ public class H_DoctorPanel extends javax.swing.JPanel {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(27, 27, 27)
-                .addComponent(jTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 952, Short.MAX_VALUE)
+                .addComponent(drName, javax.swing.GroupLayout.DEFAULT_SIZE, 952, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
                 .addComponent(searchDR, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(35, 35, 35)
@@ -226,7 +270,7 @@ public class H_DoctorPanel extends javax.swing.JPanel {
                 .addGap(25, 25, 25)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                     .addComponent(addDr, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1)
+                    .addComponent(drName)
                     .addComponent(searchDR, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(25, 25, 25))
         );
@@ -297,6 +341,30 @@ public class H_DoctorPanel extends javax.swing.JPanel {
 
         // Your search logic here
         // filterDoctorTable();
+        setActiveTopButton(searchDR);
+
+        String name = drName.getText().trim();
+
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter Doctor Name");
+            return;
+        }
+
+        String hospitalUsername = SessionManager.getHospitalUsername();
+
+        Doctor doctor = DoctorService
+                .getDoctorByNameAndHospital(name, hospitalUsername);
+
+        if (doctor == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Doctor not found under your hospital");
+            return;
+        }
+
+        DR_Profile profile = new DR_Profile(doctor);
+        profile.setSize(600, 550);
+        profile.setLocationRelativeTo(null);
+        profile.setVisible(true);
     }//GEN-LAST:event_searchDRActionPerformed
 
     private void addDrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addDrActionPerformed
@@ -320,11 +388,11 @@ public class H_DoctorPanel extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addDr;
     private javax.swing.JTable doctorManagementTable;
+    private javax.swing.JTextField drName;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JButton searchDR;
     // End of variables declaration//GEN-END:variables
 }

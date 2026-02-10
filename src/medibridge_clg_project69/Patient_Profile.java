@@ -5,7 +5,12 @@
  */
 package medibridge_clg_project69;
 
+import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.Patient;
+import org.bson.Document;
+import service.PatientService;
 
 /**
  *
@@ -13,48 +18,233 @@ import javax.swing.JOptionPane;
  */
 public class Patient_Profile extends javax.swing.JFrame {
 
+    private Patient currentPatient;
+    private List<Document> reportList;
+    private List<Document> prescriptionList;
+    private String currentPatientId;
+
     /**
      * Creates new form Patient_Profile
      */
     public Patient_Profile() {
         initComponents();
         //Constructor >>
-        // Event for Prescription Table
-   Patient_TableActionEvent HprescriptionEvent = new Patient_TableActionEvent() {
-    @Override
-    public void onviewRP(int row) {
-        JOptionPane.showMessageDialog(
-            null,
-            "Prescription row clicked: " + row,
-            "Prescription",
-            JOptionPane.INFORMATION_MESSAGE
-        );
     }
-};
 
-Patient_TableActionEvent HreportEvent = new Patient_TableActionEvent() {
-    @Override
-    public void onviewRP(int row) {
-        JOptionPane.showMessageDialog(
-            null,
-            "Report row clicked: " + row,
-            "Medical Report",
-            JOptionPane.INFORMATION_MESSAGE
-        );
+    public Patient_Profile(Patient patient) {
+        initComponents();
+        this.currentPatient=patient;
+        if (patient != null) {
+            currentPatientId = patient.getPatientId(); // STORE ID
+            loadPatientData(patient);
+            loadPrescriptionTable(currentPatientId);
+            loadReportTable(currentPatientId);
+        }
+
+        setupTableActions();
     }
-};
 
-    // Apply to Prescription Table (column 4)
-    HospitalPatientProfile_PTable.getColumnModel().getColumn(4)
-        .setCellRenderer(new Patient_TableActionCellRender());
-    HospitalPatientProfile_PTable.getColumnModel().getColumn(4)
-        .setCellEditor(new Patient_TableActionCellEditor(HprescriptionEvent));
+    private void setupTableActions() {
 
-    // Apply to Report Table (column 3)
-    HospitalPatientProfile_RTable.getColumnModel().getColumn(3)
-        .setCellRenderer(new Patient_TableActionCellRender());
-    HospitalPatientProfile_RTable.getColumnModel().getColumn(3)
-        .setCellEditor(new Patient_TableActionCellEditor(HreportEvent));
+        // =========================
+        // Prescription View
+        // =========================
+        Patient_TableActionEvent prescriptionEvent
+                = new Patient_TableActionEvent() {
+
+            @Override
+            public void onviewRP(int row) {
+
+                try {
+
+                    if (prescriptionList == null
+                            || row >= prescriptionList.size()) {
+                        return;
+                    }
+
+                    Document selectedPrescription
+                            = prescriptionList.get(row);
+
+                    new P_PrescriptionPreview(selectedPrescription)
+                            .setVisible(true);
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+
+        // =========================
+        // Report View (PDF/JPG)
+        // =========================
+        Patient_TableActionEvent reportEvent
+                = new Patient_TableActionEvent() {
+
+            @Override
+            public void onviewRP(int row) {
+
+                try {
+
+                    if (reportList == null
+                            || row >= reportList.size()) {
+                        JOptionPane.showMessageDialog(
+                                null,
+                                "Report not found.");
+                        return;
+                    }
+
+                    Document selectedReport
+                            = reportList.get(row);
+
+                    String filePath
+                            = selectedReport.getString("filePath");
+
+                    if (filePath == null || filePath.isEmpty()) {
+                        JOptionPane.showMessageDialog(
+                                null,
+                                "File path not available.");
+                        return;
+                    }
+
+                    java.io.File file
+                            = new java.io.File(filePath);
+
+                    if (!file.exists()) {
+                        JOptionPane.showMessageDialog(
+                                null,
+                                "File not found:\n"
+                                + file.getAbsolutePath());
+                        return;
+                    }
+
+                    java.awt.Desktop.getDesktop().open(file);
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Error opening file.");
+                }
+            }
+        };
+
+        // Apply to Prescription Table
+        HospitalPatientProfile_PTable
+                .getColumnModel()
+                .getColumn(4)
+                .setCellRenderer(new Patient_TableActionCellRender());
+
+        HospitalPatientProfile_PTable
+                .getColumnModel()
+                .getColumn(4)
+                .setCellEditor(new Patient_TableActionCellEditor(prescriptionEvent));
+
+        // Apply to Report Table
+        HospitalPatientProfile_RTable
+                .getColumnModel()
+                .getColumn(3)
+                .setCellRenderer(new Patient_TableActionCellRender());
+
+        HospitalPatientProfile_RTable
+                .getColumnModel()
+                .getColumn(3)
+                .setCellEditor(new Patient_TableActionCellEditor(reportEvent));
+    }
+
+    private void loadPatientData(Patient p) {
+
+        if (p == null) {
+            return;
+        }
+
+        jLabel1.setText(p.getFullName());
+        jLabel2.setText(p.getContact());
+        jLabel3.setText(p.getDob());
+        jLabel5.setText(p.getEmail());
+
+        jLabel4.setText("Age: " + calculateAge(p.getDob()));
+    }
+
+    private int calculateAge(String dob) {
+
+        try {
+
+            if (dob == null || dob.isEmpty()) {
+                return 0;
+            }
+
+            java.time.format.DateTimeFormatter formatter
+                    = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+            java.time.LocalDate birthDate
+                    = java.time.LocalDate.parse(dob, formatter);
+
+            java.time.LocalDate today
+                    = java.time.LocalDate.now();
+
+            return java.time.Period
+                    .between(birthDate, today)
+                    .getYears();
+
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private void loadPrescriptionTable(String patientId) {
+
+        DefaultTableModel model
+                = (DefaultTableModel) HospitalPatientProfile_PTable.getModel();
+
+        model.setRowCount(0);
+
+        prescriptionList
+                = PatientService.getPrescriptionsByPatientId(patientId);
+
+        for (Document doc : prescriptionList) {
+
+            List<Document> medicines
+                    = (List<Document>) doc.get("medicines");
+
+            String medicineText = "";
+
+            if (medicines != null) {
+                for (Document med : medicines) {
+                    medicineText += med.getString("name") + " - "
+                            + med.getString("dosage") + " ("
+                            + med.getString("duration") + "), ";
+                }
+            }
+
+            model.addRow(new Object[]{
+                doc.getString("doctorName"),
+                medicineText,
+                "-",
+                doc.getString("date"),
+                "View"
+            });
+        }
+    }
+
+    private void loadReportTable(String patientId) {
+
+        DefaultTableModel model
+                = (DefaultTableModel) HospitalPatientProfile_RTable.getModel();
+
+        model.setRowCount(0);
+
+        reportList
+                = PatientService.getReportsByPatientId(patientId);
+
+        for (Document doc : reportList) {
+
+            model.addRow(new Object[]{
+                doc.getString("reportType"),
+                doc.getString("fileName"),
+                doc.getString("uploadDate"),
+                "View"
+            });
+        }
     }
 
     /**
@@ -80,7 +270,7 @@ Patient_TableActionEvent HreportEvent = new Patient_TableActionEvent() {
         jLabel7 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
         HospitalPatientProfile_RTable = new javax.swing.JTable();
-        jButton1 = new javax.swing.JButton();
+        addMedicalReportHospital = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Patient Profile -by MediBridge");
@@ -235,11 +425,16 @@ Patient_TableActionEvent HreportEvent = new Patient_TableActionEvent() {
             HospitalPatientProfile_RTable.getColumnModel().getColumn(3).setResizable(false);
         }
 
-        jButton1.setBackground(new java.awt.Color(51, 204, 0));
-        jButton1.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-plus-24.png"))); // NOI18N
-        jButton1.setText("Add New Report");
+        addMedicalReportHospital.setBackground(new java.awt.Color(51, 204, 0));
+        addMedicalReportHospital.setFont(new java.awt.Font("Verdana", 0, 14)); // NOI18N
+        addMedicalReportHospital.setForeground(new java.awt.Color(255, 255, 255));
+        addMedicalReportHospital.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-plus-24.png"))); // NOI18N
+        addMedicalReportHospital.setText("Add New Report");
+        addMedicalReportHospital.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addMedicalReportHospitalActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -252,7 +447,7 @@ Patient_TableActionEvent HreportEvent = new Patient_TableActionEvent() {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel7)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(addMedicalReportHospital, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 1235, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel6)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1235, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -272,7 +467,7 @@ Patient_TableActionEvent HreportEvent = new Patient_TableActionEvent() {
                         .addComponent(jLabel7))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(18, 18, 18)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(addMedicalReportHospital, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 366, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(23, Short.MAX_VALUE))
@@ -295,10 +490,22 @@ Patient_TableActionEvent HreportEvent = new Patient_TableActionEvent() {
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-        addSurgery asu=new addSurgery();
-        asu.setSize(980,940);
+        addSurgery asu = new addSurgery(currentPatient);
+        asu.setSize(980, 940);
         asu.setVisible(true);
     }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void addMedicalReportHospitalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addMedicalReportHospitalActionPerformed
+        // TODO add your handling code here:
+        P_UploadReportpan pup = new P_UploadReportpan(
+                currentPatient,
+                () -> loadReportTable(currentPatient.getPatientId())
+        );
+
+        pup.setVisible(true);
+        pup.setSize(1107, 793);
+        pup.setResizable(false);
+    }//GEN-LAST:event_addMedicalReportHospitalActionPerformed
 
     /**
      * @param args the command line arguments
@@ -338,7 +545,7 @@ Patient_TableActionEvent HreportEvent = new Patient_TableActionEvent() {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable HospitalPatientProfile_PTable;
     private javax.swing.JTable HospitalPatientProfile_RTable;
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton addMedicalReportHospital;
     private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

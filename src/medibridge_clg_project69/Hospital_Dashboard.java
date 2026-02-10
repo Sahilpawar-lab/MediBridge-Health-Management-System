@@ -21,7 +21,7 @@ public class Hospital_Dashboard extends javax.swing.JFrame {
     H_DoctorPanel doctorPanel=new H_DoctorPanel();
     H_PatientPanel patientPanel=new H_PatientPanel();
    // H_MedicalRecords medicalRecPanel=new H_MedicalRecords();
-    H_ActivityLog activityPanel=new H_ActivityLog();
+   // H_ActivityLog activityPanel=new H_ActivityLog();
     H_Settings settingPanel=new H_Settings();
     
    
@@ -40,7 +40,7 @@ public class Hospital_Dashboard extends javax.swing.JFrame {
     addMenuEffect(dashboardTxt);
     addMenuEffect(drmanagementTxt);
     addMenuEffect(ptmanagementTxt);
-    addMenuEffect(activityTxt);
+    //addMenuEffect(activityTxt);
     addMenuEffect(settingTxt);        
         // Logout red hover effect
         addLogoutEffect(logoutTxt);
@@ -157,7 +157,6 @@ private void addLogoutEffect(javax.swing.JLabel label) {
         dashboardTxt = new javax.swing.JLabel();
         drmanagementTxt = new javax.swing.JLabel();
         ptmanagementTxt = new javax.swing.JLabel();
-        activityTxt = new javax.swing.JLabel();
         settingTxt = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         logoutTxt = new javax.swing.JLabel();
@@ -204,15 +203,6 @@ private void addLogoutEffect(javax.swing.JLabel label) {
             }
         });
 
-        activityTxt.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
-        activityTxt.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-activity-50.png"))); // NOI18N
-        activityTxt.setText(" Activity Logs");
-        activityTxt.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                activityTxtMouseClicked(evt);
-            }
-        });
-
         settingTxt.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         settingTxt.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-settings-50.png"))); // NOI18N
         settingTxt.setText(" Settings");
@@ -255,7 +245,6 @@ private void addLogoutEffect(javax.swing.JLabel label) {
                 .addGroup(hdsidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(dashboardTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 292, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(hdsidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addComponent(activityTxt, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(ptmanagementTxt, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(drmanagementTxt, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(settingTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 292, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -275,10 +264,8 @@ private void addLogoutEffect(javax.swing.JLabel label) {
                 .addGap(18, 18, 18)
                 .addComponent(ptmanagementTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(activityTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
                 .addComponent(settingTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 516, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 585, Short.MAX_VALUE)
                 .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 14, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(logoutTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -333,11 +320,6 @@ private void addLogoutEffect(javax.swing.JLabel label) {
         showPanel(patientPanel);
     }//GEN-LAST:event_ptmanagementTxtMouseClicked
 
-    private void activityTxtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_activityTxtMouseClicked
-        // TODO add your handling code here:
-        showPanel(activityPanel);
-    }//GEN-LAST:event_activityTxtMouseClicked
-
     private void settingTxtMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_settingTxtMouseClicked
         // TODO add your handling code here:
         showPanel(settingPanel);
@@ -379,7 +361,6 @@ private void addLogoutEffect(javax.swing.JLabel label) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel activityTxt;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JLabel dashboardTxt;
     private javax.swing.JLabel drmanagementTxt;

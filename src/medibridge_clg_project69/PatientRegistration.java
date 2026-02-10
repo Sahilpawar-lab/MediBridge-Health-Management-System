@@ -4,11 +4,13 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+
 import model.Patient;
 import service.PatientService;
 import javax.swing.JOptionPane;
+import service.ActivityService;
 import service.EmailService;
-
+import util.SessionManager;
 
 /**
  *
@@ -16,10 +18,17 @@ import service.EmailService;
  */
 public class PatientRegistration extends javax.swing.JFrame {
 
+    private Runnable refreshCallback;
+
     /**
      * Creates new form PatientRegistration
      */
     public PatientRegistration() {
+        initComponents();
+    }
+
+    public PatientRegistration(Runnable refreshCallback) {
+        this.refreshCallback = refreshCallback;
         initComponents();
     }
 
@@ -418,70 +427,74 @@ public class PatientRegistration extends javax.swing.JFrame {
 
     private void RegisterPatientActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegisterPatientActionPerformed
         // TODO add your handling code here:
-         String name = ptfullname.getText();
-    String aadhaar = ptadharnumber.getText();
-    String dob = ptdob.getText();
-    String contact = ptcontact.getText();
-    String econtact = ptcontactE.getText();
-    String email = ptemail.getText();
-    String gender = ptgender.getSelectedItem().toString();
-    String blood = ptBlood.getText();
-    String address = ptaddress.getText();
+        String name = ptfullname.getText();
+        String aadhaar = ptadharnumber.getText();
+        String dob = ptdob.getText();
+        String contact = ptcontact.getText();
+        String econtact = ptcontactE.getText();
+        String email = ptemail.getText();
+        String gender = ptgender.getSelectedItem().toString();
+        String blood = ptBlood.getText();
+        String address = ptaddress.getText();
 
-    if(name.isEmpty() || aadhaar.isEmpty() || dob.isEmpty() ||
-       contact.isEmpty() || econtact.isEmpty() || email.isEmpty() ||
-       blood.isEmpty() || address.isEmpty()) {
+        if (name.isEmpty() || aadhaar.isEmpty() || dob.isEmpty()
+                || contact.isEmpty() || econtact.isEmpty() || email.isEmpty()
+                || blood.isEmpty() || address.isEmpty()) {
 
-        JOptionPane.showMessageDialog(this, "All fields are required");
-        return;
-    }
+            JOptionPane.showMessageDialog(this, "All fields are required");
+            return;
+        }
 
-    String patientId = PatientService.generatePatientId();
-    String username = PatientService.generateUsername(name);
-    String tempPass = PatientService.generateTempPassword();
+        String patientId = PatientService.generatePatientId();
+        String username = PatientService.generateUsername(name);
+        String tempPass = PatientService.generateTempPassword();
 
-    ptUserName.setText(username);
-    ptTempPass.setText(tempPass);
+        ptUserName.setText(username);
+        ptTempPass.setText(tempPass);
 
-    Patient p = new Patient();
-    p.setPatientId(patientId);
-    p.setFullName(name);
-    p.setAadhaar(aadhaar);
-    p.setDob(dob);
-    p.setContact(contact);
-    p.setEmergencyContact(econtact);
-    p.setEmail(email);
-    p.setGender(gender);
-    p.setBloodGroup(blood);
-    p.setAddress(address);
-    p.setUsername(username);
-    p.setTempPassword(tempPass);
+        Patient p = new Patient();
+        p.setPatientId(patientId);
+        p.setFullName(name);
+        p.setAadhaar(aadhaar);
+        p.setDob(dob);
+        p.setContact(contact);
+        p.setEmergencyContact(econtact);
+        p.setEmail(email);
+        p.setGender(gender);
+        p.setBloodGroup(blood);
+        p.setAddress(address);
+        p.setUsername(username);
+        p.setTempPassword(tempPass);
 
-    boolean success = PatientService.registerPatient(p);
+        boolean success = PatientService.registerPatient(p);
 
-    if(success) {
+        if (success) {
+            ActivityService.logHospitalActivity(
+                    SessionManager.getHospitalUsername(),
+                    "Patient Registration",
+                    "New patient registered - " + name);
+            boolean mailSent = EmailService.sendPatientCredentials(
+                    email, username, tempPass
+            );
 
-    boolean mailSent = EmailService.sendPatientCredentials(
-        email, username, tempPass
-    );
+            if (mailSent) {
+                JOptionPane.showMessageDialog(this,
+                        "Patient Registered Successfully!\nCredentials sent to email.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Patient registered but email failed!",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+            }
 
-    if(mailSent) {
-        JOptionPane.showMessageDialog(this, 
-            "Patient Registered Successfully!\nCredentials sent to email.");
-    } 
-    else {
-        JOptionPane.showMessageDialog(this, 
-            "Patient registered but email failed!",
-            "Warning",
-            JOptionPane.WARNING_MESSAGE);
-    }
+            if (refreshCallback != null) {
+                refreshCallback.run();
+            }
 
-    this.dispose();
-}
-
-    else {
-        JOptionPane.showMessageDialog(this, "Registration Failed");
-    }
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Registration Failed");
+        }
     }//GEN-LAST:event_RegisterPatientActionPerformed
 
     /**

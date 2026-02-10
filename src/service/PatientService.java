@@ -150,13 +150,29 @@ public class PatientService {
         return col.find(Filters.eq("username", username)).first();
     }
 
-    public static Document getPatientByAadhaar(String aadhaar) {
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase().getCollection("patients");
+    public static Patient getPatientByAadhaar(String aadhaar) {
 
-        return collection.find(
+        Document doc = getCollection().find(
                 Filters.eq("aadhaar", aadhaar)
         ).first();
+
+        if (doc == null) {
+            return null;
+        }
+
+        Patient p = new Patient();
+
+        p.setPatientId(doc.getString("patientId"));
+        p.setFullName(doc.getString("fullName"));
+        p.setAadhaar(doc.getString("aadhaar"));
+        p.setDob(doc.getString("dob"));
+        p.setGender(doc.getString("gender"));
+        p.setContact(doc.getString("contact"));
+        p.setEmail(doc.getString("email"));
+        p.setAddress(doc.getString("address"));
+        p.setBloodGroup(doc.getString("bloodGroup"));
+
+        return p;
     }
 
     public static int getHospitalVisitCount(String patientAadhaar) {
@@ -348,5 +364,77 @@ public class PatientService {
             this.text = text;
             this.date = date;
         }
+    }
+
+    public static Patient getPatientByIdModel(String patientId) {
+
+        Document doc = getCollection().find(
+                Filters.eq("patientId", patientId)
+        ).first();
+
+        if (doc == null) {
+            return null;
+        }
+
+        Patient p = new Patient();
+
+        p.setPatientId(doc.getString("patientId"));
+        p.setFullName(doc.getString("fullName"));
+        p.setAadhaar(doc.getString("aadhaar"));
+        p.setDob(doc.getString("dob"));
+        p.setGender(doc.getString("gender"));
+        p.setContact(doc.getString("contact"));
+        p.setEmail(doc.getString("email"));
+        p.setAddress(doc.getString("address"));
+        p.setBloodGroup(doc.getString("bloodGroup"));
+
+        return p;
+    }
+
+    public static List<Document> getPrescriptionsByPatientId(String patientId) {
+
+        Document patient = getCollection().find(
+                Filters.eq("patientId", patientId)
+        ).first();
+
+        if (patient == null) {
+            return new ArrayList<>();
+        }
+
+        String aadhaar = patient.getString("aadhaar");
+
+        MongoCollection<Document> prescriptionCol
+                = MongoConnection.getCollection("prescriptions");
+
+        return prescriptionCol.find(
+                Filters.eq("patientAadhaar", aadhaar)
+        ).into(new ArrayList<>());
+    }
+
+    public static List<Document> getReportsByPatientId(String patientId) {
+
+        Document patient = getCollection().find(
+                Filters.eq("patientId", patientId)
+        ).first();
+
+        if (patient == null) {
+            return new ArrayList<>();
+        }
+
+        String aadhaar = patient.getString("aadhaar");
+
+        MongoCollection<Document> reportCol
+                = MongoConnection.getCollection("medical_reports");
+
+        return reportCol.find(
+                Filters.eq("patientAadhaar", aadhaar)
+        ).into(new ArrayList<>());
+    }
+
+    // For Doctor Panel (returns raw document)
+    public static Document getPatientDocumentByAadhaar(String aadhaar) {
+        return getCollection().find(
+                Filters.eq("aadhaar", aadhaar)
+        ).first();
     }
 }

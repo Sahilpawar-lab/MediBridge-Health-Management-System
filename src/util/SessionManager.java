@@ -2,22 +2,27 @@ package util;
 
 import org.bson.Document;
 import medibridge_clg_project69.D_DashboardPanel;
+import medibridge_clg_project69.H_DashboardPanel;
 
 public class SessionManager {
 
-    // ---------------- Hospital ----------------
+    // ================= Hospital =================
     private static String hospitalUsername;
     private static String searchedHospitalName;
-    
-    
 
-    // ---------------- Doctor ----------------
+    // 🔥 Hospital Dashboard reference
+    private static H_DashboardPanel hospitalDashboard;
+
+    // ================= Doctor =================
     private static String doctorId;
     private static String doctorName;
     private static String doctorSpecialization;
     private static Document loggedInDoctor;
 
-    // ---------------- Patient ----------------
+    // 🔥 Doctor Dashboard reference
+    private static D_DashboardPanel dashboardPanel;
+
+    // ================= Patient =================
     private static String patientUsername;
     private static String patientAadhaar;
     private static String patientName;
@@ -37,6 +42,15 @@ public class SessionManager {
 
     public static String getSearchedHospitalName() {
         return searchedHospitalName;
+    }
+
+    // 🔥 Hospital Dashboard Setter / Getter
+    public static void setHospitalDashboard(H_DashboardPanel panel) {
+        hospitalDashboard = panel;
+    }
+
+    public static H_DashboardPanel getHospitalDashboard() {
+        return hospitalDashboard;
     }
 
     // ========== Doctor ==========
@@ -72,9 +86,7 @@ public class SessionManager {
         return loggedInDoctor;
     }
 
-    // Dashboard reference
-    private static D_DashboardPanel dashboardPanel;
-
+    // 🔥 Doctor Dashboard Setter / Getter
     public static void setDashboardPanel(D_DashboardPanel panel) {
         dashboardPanel = panel;
     }
@@ -111,10 +123,16 @@ public class SessionManager {
     // ========== Clear Session ==========
     public static void clearSession() {
         hospitalUsername = null;
+        searchedHospitalName = null;
+
+        hospitalDashboard = null;
+
         doctorId = null;
         doctorName = null;
         doctorSpecialization = null;
         loggedInDoctor = null;
+        dashboardPanel = null;
+
         patientUsername = null;
         patientAadhaar = null;
         patientName = null;

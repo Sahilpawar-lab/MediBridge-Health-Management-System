@@ -4,22 +4,33 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import db.MongoConnection;
 import org.bson.Document;
+import util.SessionManager;
 
 import static com.mongodb.client.model.Filters.eq;
 import static com.mongodb.client.model.Updates.*;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class ActivityService {
 
-    private static MongoCollection<Document> getCol() {
+    // ================= DOCTOR COLLECTION =================
+    private static MongoCollection<Document> getDoctorCol() {
         MongoDatabase db = MongoConnection.getDatabase();
         return db.getCollection("doctor_activity");
     }
 
-    // Call once on login
+    // ================= HOSPITAL COLLECTION =================
+    private static MongoCollection<Document> getHospitalCol() {
+        MongoDatabase db = MongoConnection.getDatabase();
+        return db.getCollection("hospital_activities");
+    }
+
+    // ======================================================
+    // 🔵 DOCTOR FUNCTIONS
+    // ======================================================
     public static void initDoctor(String doctorId, String doctorName) {
-        Document doc = getCol().find(eq("doctorId", doctorId)).first();
+        Document doc = getDoctorCol().find(eq("doctorId", doctorId)).first();
         if (doc == null) {
             Document d = new Document("doctorId", doctorId)
                     .append("doctorName", doctorName)
@@ -27,14 +38,13 @@ public class ActivityService {
                     .append("prescriptionsIssued", 0)
                     .append("reportsViewed", 0)
                     .append("recentActivities", new ArrayList<>());
-            getCol().insertOne(d);
+            getDoctorCol().insertOne(d);
         }
     }
 
-    // 1. Patient searched
     public static void incrementPatientVisit(String doctorId,
-                                              String patientName,
-                                              String aadhaar) {
+            String patientName,
+            String aadhaar) {
 
         Document activity = new Document()
                 .append("type", "PATIENT_VISIT")
@@ -42,7 +52,7 @@ public class ActivityService {
                 .append("aadhaar", aadhaar)
                 .append("timestamp", System.currentTimeMillis());
 
-        getCol().updateOne(
+        getDoctorCol().updateOne(
                 eq("doctorId", doctorId),
                 combine(
                         inc("patientsVisited", 1),
@@ -51,10 +61,9 @@ public class ActivityService {
         );
     }
 
-    // 2. Prescription issued
     public static void incrementPrescription(String doctorId,
-                                             String patientName,
-                                             String aadhaar) {
+            String patientName,
+            String aadhaar) {
 
         Document activity = new Document()
                 .append("type", "PRESCRIPTION")
@@ -62,7 +71,7 @@ public class ActivityService {
                 .append("aadhaar", aadhaar)
                 .append("timestamp", System.currentTimeMillis());
 
-        getCol().updateOne(
+        getDoctorCol().updateOne(
                 eq("doctorId", doctorId),
                 combine(
                         inc("prescriptionsIssued", 1),
@@ -71,10 +80,9 @@ public class ActivityService {
         );
     }
 
-    // 3. Report viewed
     public static void incrementReportView(String doctorId,
-                                           String patientName,
-                                           String aadhaar) {
+            String patientName,
+            String aadhaar) {
 
         Document activity = new Document()
                 .append("type", "REPORT_VIEW")
@@ -82,7 +90,7 @@ public class ActivityService {
                 .append("aadhaar", aadhaar)
                 .append("timestamp", System.currentTimeMillis());
 
-        getCol().updateOne(
+        getDoctorCol().updateOne(
                 eq("doctorId", doctorId),
                 combine(
                         inc("reportsViewed", 1),
@@ -91,8 +99,47 @@ public class ActivityService {
         );
     }
 
-    // Dashboard fetch
     public static Document getStats(String doctorId) {
-        return getCol().find(eq("doctorId", doctorId)).first();
+        return getDoctorCol().find(eq("doctorId", doctorId)).first();
+    }
+
+    // ======================================================
+    // 🔴 HOSPITAL FUNCTIONS
+    // ======================================================
+    public static void logHospitalActivity(String hospitalUsername,
+            String title,
+            String description) {
+
+        if (hospitalUsername == null) {
+            System.out.println("⚠ Hospital username is NULL");
+            return;
+        }
+
+        Document doc = new Document();
+        doc.put("hospitalUsername", hospitalUsername);
+        doc.put("title", title);
+        doc.put("description", description);
+        doc.put("timestamp",
+                java.time.LocalDateTime.now().toString());
+
+        getHospitalCol().insertOne(doc);
+    }
+
+    // 🔥 UNIVERSAL LOG METHOD (Use This Everywhere)
+    public static void log(String title, String description) {
+
+        logHospitalActivity(
+                SessionManager.getHospitalUsername(),
+                title,
+                description
+        );
+    }
+
+    public static List<Document> getHospitalActivities(String hospitalUsername) {
+
+        return getHospitalCol()
+                .find(new Document("hospitalUsername", hospitalUsername))
+                .sort(new Document("_id", -1))
+                .into(new ArrayList<>());
     }
 }

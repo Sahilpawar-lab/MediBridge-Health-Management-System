@@ -4,12 +4,13 @@
  * and open the template in the editor.
  */
 package medibridge_clg_project69;
+
 import model.Doctor;
 import service.DoctorService;
 import javax.swing.JOptionPane;
+import service.ActivityService;
 import service.EmailService;
 import util.SessionManager;
-
 
 /**
  *
@@ -410,84 +411,93 @@ public class DoctorRegistration extends javax.swing.JFrame {
     private void RegisterDrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegisterDrActionPerformed
         // TODO add your handling code here:
         // 1. Get data from fields
-    String name = drfullname.getText();
-    String spec = drspecialization.getText();
-    String qual = drqualification.getText();
-    String license = drlicencenumber.getText();
-    String contact = drcontact.getText();
-    String email = dremail.getText();
-    String hours = drhrs.getText();
-    String dept = drappartment.getText();
+        String name = drfullname.getText();
+        String spec = drspecialization.getText();
+        String qual = drqualification.getText();
+        String license = drlicencenumber.getText();
+        String contact = drcontact.getText();
+        String email = dremail.getText();
+        String hours = drhrs.getText();
+        String dept = drappartment.getText();
 
-    // 2. Simple validation
-    if(name.isEmpty() || spec.isEmpty() || qual.isEmpty() ||
-       license.isEmpty() || contact.isEmpty() || email.isEmpty() ||
-       hours.isEmpty() || dept.isEmpty()) {
+        // 2. Simple validation
+        if (name.isEmpty() || spec.isEmpty() || qual.isEmpty()
+                || license.isEmpty() || contact.isEmpty() || email.isEmpty()
+                || hours.isEmpty() || dept.isEmpty()) {
 
-        JOptionPane.showMessageDialog(this, 
-            "All fields are required", 
-            "Error", 
-            JOptionPane.ERROR_MESSAGE);
-        return;
-    }
+            JOptionPane.showMessageDialog(this,
+                    "All fields are required",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
-    // 3. Generate ID & Password
-    String doctorId = DoctorService.generateDoctorId();
-    String tempPass = DoctorService.generateTempPassword();
+        // 3. Generate ID & Password
+        String doctorId = DoctorService.generateDoctorId();
+        String tempPass = DoctorService.generateTempPassword();
 
-    // 4. Set into UI
-    drID.setText(doctorId);
-    drTempPass.setText(tempPass);
+        // 4. Set into UI
+        drID.setText(doctorId);
+        drTempPass.setText(tempPass);
 
-    // 5. Create Doctor object
-    Doctor d = new Doctor();
-    d.setDoctorId(doctorId);
-    d.setFullName(name);
-    d.setSpecialization(spec);
-    d.setQualification(qual);
-    d.setLicenseNumber(license);
-    d.setContact(contact);
-    d.setEmail(email);
-    d.setVisitingHours(hours);
-    d.setDepartment(dept);
-    d.setTempPassword(tempPass);
-    d.setHospitalUsername(
-        SessionManager.getHospitalUsername()
-);
+        // 5. Create Doctor object
+        Doctor d = new Doctor();
+        d.setDoctorId(doctorId);
+        d.setFullName(name);
+        d.setSpecialization(spec);
+        d.setQualification(qual);
+        d.setLicenseNumber(license);
+        d.setContact(contact);
+        d.setEmail(email);
+        d.setVisitingHours(hours);
+        d.setDepartment(dept);
+        d.setTempPassword(tempPass);
+        d.setHospitalUsername(
+                SessionManager.getHospitalUsername()
+        );
 
-    // 6. Save to DB
-    boolean success = DoctorService.registerDoctor(d);
+        // 6. Save to DB
+        boolean success = DoctorService.registerDoctor(d);
 
-    if(success) {
-    // Send credentials email
-    boolean mailSent = EmailService.sendDoctorCredentials(
-        email, doctorId, tempPass
-    );
+        if (success) {
+            // Send credentials email
+            boolean mailSent = EmailService.sendDoctorCredentials(
+                    email, doctorId, tempPass
+            );
 
-    if(mailSent) {
-        JOptionPane.showMessageDialog(this, 
-            "Doctor Registered Successfully!\nCredentials sent to email.",
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE);
-    } 
-    else {
-        JOptionPane.showMessageDialog(this, 
-            "Doctor registered but email failed!",
-            "Warning",
-            JOptionPane.WARNING_MESSAGE);
-    }
+            if (mailSent) {
+                // 🔥 LOG ACTIVITY
+                ActivityService.logHospitalActivity(
+                        SessionManager.getHospitalUsername(),
+                        "Doctor Registration",
+                        "New doctor registered - " + d.getFullName()
+                );
 
-    this.dispose();
-    new H_DoctorPanel().revalidate();
+                // 🔥 OPTIONAL: refresh dashboard instantly
+                if (SessionManager.getHospitalDashboard() != null) {
+                    SessionManager.getHospitalDashboard().refreshDashboard();
+                }
 
-}
+                JOptionPane.showMessageDialog(this,
+                        "Doctor Registered Successfully!\nCredentials sent to email.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Doctor registered but email failed!",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+            }
 
-    else {
-        JOptionPane.showMessageDialog(this, 
-            "Failed to register doctor",
-            "Error",
-            JOptionPane.ERROR_MESSAGE);
-    }
+            this.dispose();
+            new H_DoctorPanel().revalidate();
+
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to register doctor",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_RegisterDrActionPerformed
 
     /**

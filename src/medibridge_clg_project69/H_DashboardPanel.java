@@ -5,6 +5,15 @@
  */
 package medibridge_clg_project69;
 
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import org.bson.Document;
+import service.ActivityService;
+import service.DoctorService;
+import service.MedicalReportService;
+import service.PatientService;
+import util.SessionManager;
+
 /**
  *
  * @author SAHIL PAWAR
@@ -16,6 +25,82 @@ public class H_DashboardPanel extends javax.swing.JPanel {
      */
     public H_DashboardPanel() {
         initComponents();
+        loadDashboardData();
+    }
+
+    public void refreshDashboard() {
+        loadDashboardData();
+    }
+
+    private void loadDashboardData() {
+
+        String hospitalUsername
+                = SessionManager.getHospitalUsername();
+
+        // Doctor count
+        int doctorCount
+                = DoctorService.getDoctorCountByHospital(hospitalUsername);
+        drCount.setText(String.valueOf(doctorCount));
+
+        // Patient count (overall)
+        int patientCount
+                = PatientService.getAllPatients().size();
+        ptCount.setText(String.valueOf(patientCount));
+
+        // Report count (hospital only)
+        int repCount
+                = MedicalReportService.getReportCountByHospital(hospitalUsername);
+        reportCount.setText(String.valueOf(repCount));
+
+        loadRecentActivities();
+    }
+
+    private void loadRecentActivities() {
+
+        String hospitalUsername
+                = SessionManager.getHospitalUsername();
+
+        List<Document> activities
+                = ActivityService.getHospitalActivities(hospitalUsername);
+
+        DefaultTableModel model
+                = (DefaultTableModel) H_RecentActivityTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Document doc : activities) {
+
+            model.addRow(new Object[]{
+                doc.getString("title") + "\n"
+                + doc.getString("description"),
+                getTimeAgo(doc.getString("timestamp"))
+            });
+        }
+    }
+
+    private String getTimeAgo(String timeStr) {
+
+        java.time.LocalDateTime time
+                = java.time.LocalDateTime.parse(timeStr);
+
+        java.time.Duration duration
+                = java.time.Duration.between(
+                        time,
+                        java.time.LocalDateTime.now());
+
+        long minutes = duration.toMinutes();
+
+        if (minutes < 60) {
+            return minutes + " minutes ago";
+        }
+
+        long hours = duration.toHours();
+
+        if (hours < 24) {
+            return hours + " hours ago";
+        }
+
+        return duration.toDays() + " days ago";
     }
 
     /**
@@ -38,10 +123,6 @@ public class H_DashboardPanel extends javax.swing.JPanel {
         jLabel6 = new javax.swing.JLabel();
         ptCount = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
-        activeDr = new javax.swing.JPanel();
-        jLabel7 = new javax.swing.JLabel();
-        adrCount = new javax.swing.JLabel();
-        jLabel131 = new javax.swing.JLabel();
         medicalRec = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
         reportCount = new javax.swing.JLabel();
@@ -87,7 +168,7 @@ public class H_DashboardPanel extends javax.swing.JPanel {
                     .addComponent(jLabel10)
                     .addComponent(drCount)
                     .addComponent(jLabel5))
-                .addContainerGap(186, Short.MAX_VALUE))
+                .addContainerGap(297, Short.MAX_VALUE))
         );
         totalDrLayout.setVerticalGroup(
             totalDrLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -102,6 +183,7 @@ public class H_DashboardPanel extends javax.swing.JPanel {
         );
 
         totalPt.setBackground(new java.awt.Color(255, 255, 255));
+        totalPt.setPreferredSize(new java.awt.Dimension(440, 175));
 
         jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-group-48.png"))); // NOI18N
 
@@ -110,7 +192,7 @@ public class H_DashboardPanel extends javax.swing.JPanel {
 
         jLabel12.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(102, 102, 102));
-        jLabel12.setText("Total Patients");
+        jLabel12.setText("Total Patients (MediBridge)");
 
         javax.swing.GroupLayout totalPtLayout = new javax.swing.GroupLayout(totalPt);
         totalPt.setLayout(totalPtLayout);
@@ -122,7 +204,7 @@ public class H_DashboardPanel extends javax.swing.JPanel {
                     .addComponent(jLabel12)
                     .addComponent(ptCount)
                     .addComponent(jLabel6))
-                .addContainerGap(183, Short.MAX_VALUE))
+                .addContainerGap(172, Short.MAX_VALUE))
         );
         totalPtLayout.setVerticalGroup(
             totalPtLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -136,42 +218,8 @@ public class H_DashboardPanel extends javax.swing.JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        activeDr.setBackground(new java.awt.Color(255, 255, 255));
-
-        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-activity-48.png"))); // NOI18N
-
-        adrCount.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
-        adrCount.setText("234");
-
-        jLabel131.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jLabel131.setForeground(new java.awt.Color(102, 102, 102));
-        jLabel131.setText("Active Doctors");
-
-        javax.swing.GroupLayout activeDrLayout = new javax.swing.GroupLayout(activeDr);
-        activeDr.setLayout(activeDrLayout);
-        activeDrLayout.setHorizontalGroup(
-            activeDrLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(activeDrLayout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addGroup(activeDrLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel131)
-                    .addComponent(adrCount)
-                    .addComponent(jLabel7))
-                .addContainerGap(176, Short.MAX_VALUE))
-        );
-        activeDrLayout.setVerticalGroup(
-            activeDrLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(activeDrLayout.createSequentialGroup()
-                .addGap(21, 21, 21)
-                .addComponent(jLabel7)
-                .addGap(18, 18, 18)
-                .addComponent(adrCount)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel131)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
         medicalRec.setBackground(new java.awt.Color(255, 255, 255));
+        medicalRec.setPreferredSize(new java.awt.Dimension(440, 175));
 
         jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-medical-report-48.png"))); // NOI18N
 
@@ -180,7 +228,7 @@ public class H_DashboardPanel extends javax.swing.JPanel {
 
         jLabel16.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel16.setForeground(new java.awt.Color(102, 102, 102));
-        jLabel16.setText("Medical Records");
+        jLabel16.setText("Medical Records (Hospital)");
 
         javax.swing.GroupLayout medicalRecLayout = new javax.swing.GroupLayout(medicalRec);
         medicalRec.setLayout(medicalRecLayout);
@@ -192,7 +240,7 @@ public class H_DashboardPanel extends javax.swing.JPanel {
                     .addComponent(jLabel16)
                     .addComponent(reportCount)
                     .addComponent(jLabel8))
-                .addContainerGap(161, Short.MAX_VALUE))
+                .addContainerGap(177, Short.MAX_VALUE))
         );
         medicalRecLayout.setVerticalGroup(
             medicalRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -210,6 +258,7 @@ public class H_DashboardPanel extends javax.swing.JPanel {
         jScrollPane2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         jScrollPane2.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
+        H_RecentActivityTable.setFont(new java.awt.Font("Verdana", 1, 14)); // NOI18N
         H_RecentActivityTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
@@ -294,27 +343,30 @@ public class H_DashboardPanel extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(21, 21, 21)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel2)
-                    .addComponent(jLabel4))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(HospitalNameTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 596, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(41, 41, 41))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel9)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(totalDr, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(61, 61, 61)
-                        .addComponent(totalPt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(61, 61, 61)
-                        .addComponent(activeDr, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(61, 61, 61)
-                        .addComponent(medicalRec, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 1509, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(36, Short.MAX_VALUE))
+                        .addGap(24, 24, 24)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel9)
+                                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 1509, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 141, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(totalDr, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(72, 72, 72)
+                                .addComponent(totalPt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(72, 72, 72)
+                                .addComponent(medicalRec, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(60, 60, 60))))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(21, 21, 21)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel2)
+                            .addComponent(jLabel4))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(HospitalNameTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 596, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(41, 41, 41))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -330,7 +382,6 @@ public class H_DashboardPanel extends javax.swing.JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(totalDr, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(totalPt, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(activeDr, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(medicalRec, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(47, 47, 47)
                 .addComponent(jLabel9)
@@ -344,18 +395,14 @@ public class H_DashboardPanel extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable H_RecentActivityTable;
     private javax.swing.JLabel HospitalNameTxt;
-    private javax.swing.JPanel activeDr;
-    private javax.swing.JLabel adrCount;
     private javax.swing.JLabel drCount;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel131;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane2;

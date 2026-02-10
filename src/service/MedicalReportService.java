@@ -24,7 +24,19 @@ public class MedicalReportService {
         reportDoc.put("uploadedByRole", uploadedByRole);
         reportDoc.put("uploadedByName", uploadedByName);
 
+        // 🔥 ADD THIS
+        reportDoc.put("hospitalUsername",
+                util.SessionManager.getHospitalUsername());
+
         getCollection().insertOne(reportDoc);
+
+        // 🔥 Log activity automatically
+        service.ActivityService.logHospitalActivity(
+                util.SessionManager.getHospitalUsername(),
+                "Medical Record",
+                "Report uploaded for patient Aadhaar: "
+                + reportDoc.getString("patientAadhaar")
+        );
     }
 
     public static List<Document> getReportsByAadhaar(String aadhaar) {
@@ -54,4 +66,44 @@ public class MedicalReportService {
         return list;
     }
 
+    public static int getReportCountByHospital(String hospitalUsername) {
+
+        MongoCollection<Document> reportCol
+                = MongoConnection.getCollection("medical_reports");
+
+        MongoCollection<Document> doctorCol
+                = MongoConnection.getCollection("doctors");
+
+        int count = 0;
+
+        for (Document report : reportCol.find()) {
+
+            String role = report.getString("uploadedByRole");
+            String uploader = report.getString("uploadedByName");
+
+            // If uploaded by Doctor
+            if ("Doctor".equalsIgnoreCase(role)) {
+
+                Document doctor = doctorCol.find(
+                        new Document("fullName", uploader)
+                ).first();
+
+                if (doctor != null
+                        && hospitalUsername.equals(
+                                doctor.getString("hospitalUsername"))) {
+                    count++;
+                }
+            }
+
+            // If uploaded directly by Hospital
+            if ("Hospital".equalsIgnoreCase(role)) {
+
+                if (hospitalUsername.equals(uploader)) {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
 }

@@ -1,0 +1,20 @@
+# ===============================
+# MediBridge Java (NetBeans) Project
+# ===============================
+
+# Build folders
+/build/
+/dist/
+
+# Compiled Java files
+*.class
+
+# Logs
+*.log
+
+# NetBeans private config
+nbproject/private/
+
+# OS generated files
+.DS_Store
+Thumbs.db

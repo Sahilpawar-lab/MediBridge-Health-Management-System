@@ -42,7 +42,7 @@ public class D_PatientSearchPanel extends javax.swing.JPanel {
         }
 
         Document patientDoc
-                = PatientService.getPatientByAadhaar(aadhaar);
+                = PatientService.getPatientDocumentByAadhaar(aadhaar);
 
         if (patientDoc == null) {
             JOptionPane.showMessageDialog(this,

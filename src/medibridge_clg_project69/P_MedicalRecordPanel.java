@@ -10,9 +10,7 @@ import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.JOptionPane;
-import org.bson.Document;
 import service.PatientService;
-import util.SessionManager;
 import service.MedicalReportService;
 import util.SessionManager;
 import org.bson.Document;
@@ -32,93 +30,60 @@ public class P_MedicalRecordPanel extends javax.swing.JPanel {
     /**
      * Creates new form P_MedicalRecordPanel
      */
-    public P_MedicalRecordPanel() {
-        initComponents();
-        //Constructor :>>
-        loadPatientSessionData();
-        loadMedicalReports();
-<<<<<<< HEAD
-=======
-        loadPrescriptions();
->>>>>>> 826f6d9 (Initial commit - MediBridge project setup)
+public P_MedicalRecordPanel() {
+    initComponents();
 
-        // Event for Prescription Table
-        Patient_TableActionEvent prescriptionEvent = new Patient_TableActionEvent() {
-            @Override
-            public void onviewRP(int row) {
-<<<<<<< HEAD
-                JOptionPane.showMessageDialog(
-                        null,
-                        "Prescription row clicked: " + row,
-                        "Prescription",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+    loadPatientSessionData();
+    loadMedicalReports();
+    loadPrescriptions();
+
+    // Prescription View Event
+    Patient_TableActionEvent prescriptionEvent = new Patient_TableActionEvent() {
+        @Override
+        public void onviewRP(int row) {
+
+            String aadhaar = SessionManager.getPatientAadhaar();
+            List<Document> prescriptions =
+                    PrescriptionService.getPrescriptionsByAadhaar(aadhaar);
+
+            Document selectedPrescription = prescriptions.get(row);
+
+            new P_PrescriptionPreview(selectedPrescription)
+                    .setVisible(true);
+        }
+    };
+
+    // Report View Event
+    Patient_TableActionEvent reportEvent = new Patient_TableActionEvent() {
+        @Override
+        public void onviewRP(int row) {
+
+            String aadhaar = SessionManager.getPatientAadhaar();
+            List<Document> reports =
+                    MedicalReportService.getReportsByAadhaar(aadhaar);
+
+            String path = reports.get(row).getString("filePath");
+
+            try {
+                Desktop.getDesktop().open(new File(path));
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-        };
+        }
+    };
 
-        Patient_TableActionEvent reportEvent = new Patient_TableActionEvent() {
-            @Override
-            public void onviewRP(int row) {
-                String fileName
-                        = p_ReportHistoryTable.getValueAt(row, 1).toString();
+    // Apply to Prescription Table
+    p_PrescriptionHistoryTable.getColumnModel().getColumn(4)
+            .setCellRenderer(new Patient_TableActionCellRender());
+    p_PrescriptionHistoryTable.getColumnModel().getColumn(4)
+            .setCellEditor(new Patient_TableActionCellEditor(prescriptionEvent));
 
-                String aadhaar = SessionManager.getPatientAadhaar();
-                List<Document> reports
-                        = MedicalReportService.getReportsByAadhaar(aadhaar);
-
-=======
-
-                String aadhaar = SessionManager.getPatientAadhaar();
-
-                List<Document> prescriptions
-                        = PrescriptionService.getPrescriptionsByAadhaar(aadhaar);
-
-                // Because multiple rows per prescription,
-                // we calculate index
-                int prescriptionIndex = row; // simple version
-
-                Document selectedPrescription
-                        = prescriptions.get(prescriptionIndex);
-
-                new P_PrescriptionPreview(selectedPrescription)
-                        .setVisible(true);
-            }
-        };
-
-        Patient_TableActionEvent reportEvent = new Patient_TableActionEvent() {
-            @Override
-            public void onviewRP(int row) {
-                String fileName
-                        = p_ReportHistoryTable.getValueAt(row, 1).toString();
-
-                String aadhaar = SessionManager.getPatientAadhaar();
-                List<Document> reports
-                        = MedicalReportService.getReportsByAadhaar(aadhaar);
-
->>>>>>> 826f6d9 (Initial commit - MediBridge project setup)
-                String path = reports.get(row).getString("filePath");
-
-                try {
-                    Desktop.getDesktop().open(new File(path));
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-
-        };
-
-        // Apply to Prescription Table (column 4)
-        p_PrescriptionHistoryTable.getColumnModel().getColumn(4)
-                .setCellRenderer(new Patient_TableActionCellRender());
-        p_PrescriptionHistoryTable.getColumnModel().getColumn(4)
-                .setCellEditor(new Patient_TableActionCellEditor(prescriptionEvent));
-
-        // Apply to Report Table (column 3)
-        p_ReportHistoryTable.getColumnModel().getColumn(3)
-                .setCellRenderer(new Patient_TableActionCellRender());
-        p_ReportHistoryTable.getColumnModel().getColumn(3)
-                .setCellEditor(new Patient_TableActionCellEditor(reportEvent));
-    }
+    // Apply to Report Table
+    p_ReportHistoryTable.getColumnModel().getColumn(3)
+            .setCellRenderer(new Patient_TableActionCellRender());
+    p_ReportHistoryTable.getColumnModel().getColumn(3)
+            .setCellEditor(new Patient_TableActionCellEditor(reportEvent));
+}
 
     private void loadPatientSessionData() {
         try {
@@ -164,9 +129,9 @@ public class P_MedicalRecordPanel extends javax.swing.JPanel {
             });
         }
     }
-<<<<<<< HEAD
-=======
 
+    
+    
     private void loadPrescriptions() {
 
         String aadhaar = SessionManager.getPatientAadhaar();
@@ -196,7 +161,6 @@ public class P_MedicalRecordPanel extends javax.swing.JPanel {
             }
         }
     }
->>>>>>> 826f6d9 (Initial commit - MediBridge project setup)
 
     /**
      * This method is called from within the constructor to initialize the form.

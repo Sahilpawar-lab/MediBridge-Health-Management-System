@@ -17,26 +17,39 @@ import java.util.UUID;
 
 public class DoctorService {
 
+    // ==========================
+    // Centralized Collection Access
+    // ==========================
     private static MongoCollection<Document> getCollection() {
         MongoDatabase db = MongoConnection.getDatabase();
         return db.getCollection("doctors");
     }
 
-    // Auto generate Doctor ID
+    // ==========================
+    // ID & Password Generation
+    // ==========================
     public static String generateDoctorId() {
-        return "DR-" + UUID.randomUUID().toString()
-                .substring(0, 8).toUpperCase();
+        return "DR-" + UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase();
     }
 
-    // Temporary password
     public static String generateTempPassword() {
-        return UUID.randomUUID().toString().substring(0, 6);
+        return UUID.randomUUID()
+                .toString()
+                .substring(0, 6);
     }
 
-    // Register doctor
+    // ==========================
+    // Register Doctor
+    // ==========================
     public static boolean registerDoctor(Doctor d) {
+
         try {
+
             Document doc = new Document();
+
             doc.put("doctorId", d.getDoctorId());
             doc.put("fullName", d.getFullName());
             doc.put("specialization", d.getSpecialization());
@@ -47,10 +60,13 @@ public class DoctorService {
             doc.put("visitingHours", d.getVisitingHours());
             doc.put("department", d.getDepartment());
             doc.put("tempPassword", d.getTempPassword());
-            doc.put("hospitalUsername", SessionManager.getHospitalUsername());
-            
+
+            // VERY IMPORTANT → Hospital Ownership Mapping
+            doc.put("hospitalUsername",
+                    SessionManager.getHospitalUsername());
 
             getCollection().insertOne(doc);
+
             return true;
 
         } catch (Exception e) {
@@ -59,21 +75,28 @@ public class DoctorService {
         }
     }
 
-    // Fetch all doctors
+    // ==========================
+    // Fetch All Doctors (No Filter)
+    // ==========================
     public static List<Doctor> getAllDoctors() {
 
         List<Doctor> list = new ArrayList<>();
 
         try {
-            FindIterable<Document> docs = getCollection().find();
+
+            FindIterable<Document> docs
+                    = getCollection().find();
 
             for (Document doc : docs) {
+
                 Doctor d = new Doctor();
+
                 d.setDoctorId(doc.getString("doctorId"));
                 d.setFullName(doc.getString("fullName"));
                 d.setSpecialization(doc.getString("specialization"));
                 d.setContact(doc.getString("contact"));
                 d.setEmail(doc.getString("email"));
+
                 list.add(d);
             }
 
@@ -84,30 +107,31 @@ public class DoctorService {
         return list;
     }
 
-    // Delete doctor
+    // ==========================
+    // Delete Doctor
+    // ==========================
     public static boolean deleteDoctorById(String doctorId) {
+
         try {
+
             getCollection().deleteOne(
                     Filters.eq("doctorId", doctorId)
             );
+
             return true;
+
         } catch (Exception e) {
             e.printStackTrace();
             return false;
         }
     }
 
+    // ==========================
     // Doctor Login
+    // ==========================
     public static Document loginDoctor(String id, String password) {
 
-
-        MongoCollection<Document> collection =
-                MongoConnection.getDatabase().getCollection("doctors");
-
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase().getCollection("doctors");
-
-        return collection.find(
+        return getCollection().find(
                 Filters.and(
                         Filters.eq("doctorId", id),
                         Filters.eq("tempPassword", password)
@@ -115,85 +139,104 @@ public class DoctorService {
         ).first();
     }
 
-    // Check if doctor exists
+    // ==========================
+    // Check Doctor Exists
+    // ==========================
     public static boolean isDoctorExists(String doctorId) {
-        MongoCollection<Document> collection =
-                MongoConnection.getDatabase().getCollection("doctors");
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase().getCollection("doctors");
 
-        return collection.find(
+        return getCollection().find(
                 Filters.eq("doctorId", doctorId)
         ).first() != null;
     }
 
-    // Get doctor email
+    // ==========================
+    // Get Doctor Email
+    // ==========================
     public static String getDoctorEmail(String doctorId) {
-        MongoCollection<Document> collection =
-                MongoConnection.getDatabase().getCollection("doctors");
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase().getCollection("doctors");
 
-        Document doc = collection.find(
+        Document doc = getCollection().find(
                 Filters.eq("doctorId", doctorId)
         ).first();
 
-        return doc != null ? doc.getString("email") : null;
+        return doc != null
+                ? doc.getString("email")
+                : null;
     }
 
-    // Update doctor password (SINGLE SOURCE OF TRUTH)
-    public static boolean updateDoctorPassword(String doctorId, String newPass) {
+    // ==========================
+    // Update Doctor Password
+    // ==========================
+    public static boolean updateDoctorPassword(String doctorId,
+            String newPass) {
 
-        MongoCollection<Document> collection =
-                MongoConnection.getDatabase().getCollection("doctors");
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase().getCollection("doctors");
-
-        UpdateResult result = collection.updateOne(
-                Filters.eq("doctorId", doctorId),
-                Updates.set("tempPassword", newPass)
-        );
+        UpdateResult result
+                = getCollection().updateOne(
+                        Filters.eq("doctorId", doctorId),
+                        Updates.set("tempPassword", newPass)
+                );
 
         return result.getModifiedCount() > 0;
     }
 
-    // Get doctor by ID (for session loading)
+    // ==========================
+    // Get Doctor By ID
+    // ==========================
     public static Document getDoctorById(String doctorId) {
-        MongoCollection<Document> collection =
-                MongoConnection.getDatabase().getCollection("doctors");
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase().getCollection("doctors");
 
-        return collection.find(
+        return getCollection().find(
                 Filters.eq("doctorId", doctorId)
         ).first();
     }
 
-    // Get doctors by hospital username (for Patient search flow)
-    public static List<Document> getDoctorsByHospitalUsername(String hospitalUsername) {
+    public static Doctor getDoctorByIdModel(String doctorId) {
 
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase().getCollection("doctors");
+        Document doc = getCollection().find(
+                Filters.eq("doctorId", doctorId)
+        ).first();
 
-        return collection.find(
-                Filters.eq("hospitalUsername", hospitalUsername)
-        ).into(new ArrayList<>());
+        if (doc == null) {
+            return null;
+        }
+
+        Doctor d = new Doctor();
+
+        d.setDoctorId(doc.getString("doctorId"));
+        d.setFullName(doc.getString("fullName"));
+        d.setSpecialization(doc.getString("specialization"));
+        d.setQualification(doc.getString("qualification"));
+        d.setLicenseNumber(doc.getString("licenseNumber"));
+        d.setContact(doc.getString("contact"));
+        d.setEmail(doc.getString("email"));
+        d.setVisitingHours(doc.getString("visitingHours"));
+        d.setDepartment(doc.getString("department"));
+
+        return d;
     }
 
     // ==========================
-    //  Get Doctors by Hospital
+    // Get Doctors By Hospital (Document List)
     // ==========================
-    public static List<Doctor> getDoctorsByHospital(String hospitalUsername) {
+    public static List<Document> getDoctorsByHospitalUsername(
+            String hospitalUsername) {
 
-        MongoCollection<Document> collection
-                = MongoConnection.getDatabase()
-                        .getCollection("doctors");
+        return getCollection()
+                .find(Filters.eq("hospitalUsername", hospitalUsername))
+                .into(new ArrayList<>());
+    }
+
+    // ==========================
+    // Get Doctors By Hospital (Doctor Model List)
+    // ==========================
+    public static List<Doctor> getDoctorsByHospital(
+            String hospitalUsername) {
 
         List<Doctor> doctorList = new ArrayList<>();
 
-        List<Document> docs = collection
-                .find(Filters.eq("hospitalUsername", hospitalUsername))
-                .into(new ArrayList<>());
+        List<Document> docs
+                = getCollection()
+                        .find(Filters.eq("hospitalUsername",
+                                hospitalUsername))
+                        .into(new ArrayList<>());
 
         for (Document doc : docs) {
 
@@ -209,5 +252,72 @@ public class DoctorService {
         }
 
         return doctorList;
+    }
+
+    // ==========================
+    // Search Doctor By Name (Hospital Isolated)
+    // ==========================
+    public static Doctor getDoctorByNameAndHospital(
+            String name,
+            String hospitalUsername) {
+
+        Document doc = getCollection().find(
+                Filters.and(
+                        Filters.regex("fullName", name, "i"),
+                        Filters.eq("hospitalUsername", hospitalUsername)
+                )
+        ).first();
+
+        if (doc == null) {
+            return null;
+        }
+
+        Doctor d = new Doctor();
+
+        d.setDoctorId(doc.getString("doctorId"));
+        d.setFullName(doc.getString("fullName"));
+        d.setSpecialization(doc.getString("specialization"));
+        d.setQualification(doc.getString("qualification"));
+        d.setLicenseNumber(doc.getString("licenseNumber"));
+        d.setContact(doc.getString("contact"));
+        d.setEmail(doc.getString("email"));
+        d.setVisitingHours(doc.getString("visitingHours"));
+        d.setDepartment(doc.getString("department"));
+
+        return d;
+    }
+
+    //==========================================
+    //Update Dr Profile
+    //==========================================
+    public static boolean updateDoctorProfile(
+            String doctorId,
+            String contact,
+            String email,
+            String visitingHours,
+            String department) {
+
+        UpdateResult result = getCollection().updateOne(
+                Filters.eq("doctorId", doctorId),
+                Updates.combine(
+                        Updates.set("contact", contact),
+                        Updates.set("email", email),
+                        Updates.set("visitingHours", visitingHours),
+                        Updates.set("department", department)
+                )
+        );
+
+        return result.getModifiedCount() > 0;
+    }
+
+    public static int getDoctorCountByHospital(String hospitalUsername) {
+        MongoCollection<Document> col
+                = MongoConnection.getCollection("doctors");
+
+        long count = col.countDocuments(
+                new Document("hospitalUsername", hospitalUsername)
+        );
+
+        return (int) count;
     }
 }

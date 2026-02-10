@@ -5,17 +5,36 @@
  */
 package medibridge_clg_project69;
 
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.Patient;
+import org.bson.Document;
+
 /**
  *
  * @author SAHIL PAWAR
  */
 public class addSurgery extends javax.swing.JFrame {
 
+    private Patient patient;
+
     /**
      * Creates new form addSurgery
      */
     public addSurgery() {
         initComponents();
+    }
+
+    public addSurgery(Patient patient) {
+        initComponents();
+        this.patient = patient;
+
+        DefaultTableModel model
+                = (DefaultTableModel) editSurgeryTable.getModel();
+        model.setRowCount(0);   // 🔥 clears default empty rows
+
+        loadSurgeryTable();
     }
 
     /**
@@ -30,18 +49,18 @@ public class addSurgery extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
+        whichSurgery = new javax.swing.JTextField();
+        performedHospitalName = new javax.swing.JTextField();
+        dateOfSurgery = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        performedByDrName = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
+        AddSurgery = new javax.swing.JButton();
         jLabel5 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         editSurgeryTable = new javax.swing.JTable();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Surgery Update for hospital");
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
@@ -52,25 +71,30 @@ public class addSurgery extends javax.swing.JFrame {
         jLabel2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel2.setText("Hospital Name :");
 
-        jTextField1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        whichSurgery.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
-        jTextField2.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        performedHospitalName.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
-        jTextField3.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        dateOfSurgery.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
         jLabel3.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel3.setText("Date :");
 
-        jTextField4.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        performedByDrName.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
 
         jLabel4.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
         jLabel4.setText("Doctor Name :");
 
-        jButton1.setBackground(new java.awt.Color(0, 0, 255));
-        jButton1.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-plus-24.png"))); // NOI18N
-        jButton1.setText("Add Surgery");
+        AddSurgery.setBackground(new java.awt.Color(0, 0, 255));
+        AddSurgery.setFont(new java.awt.Font("Verdana", 0, 18)); // NOI18N
+        AddSurgery.setForeground(new java.awt.Color(255, 255, 255));
+        AddSurgery.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Hospital_Dashboard_Icons/icons8-plus-24.png"))); // NOI18N
+        AddSurgery.setText("Add Surgery");
+        AddSurgery.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                AddSurgeryActionPerformed(evt);
+            }
+        });
 
         jLabel5.setFont(new java.awt.Font("Verdana", 1, 24)); // NOI18N
         jLabel5.setText("Surgery Information");
@@ -113,19 +137,19 @@ public class addSurgery extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(38, 38, 38)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(AddSurgery, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel1)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(whichSurgery, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(performedByDrName, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel4)
                             .addComponent(jLabel5))
                         .addGap(77, 77, 77)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(performedHospitalName, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel2)
-                            .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(dateOfSurgery, javax.swing.GroupLayout.PREFERRED_SIZE, 410, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel3)))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING))
                 .addContainerGap(42, Short.MAX_VALUE))
@@ -141,18 +165,18 @@ public class addSurgery extends javax.swing.JFrame {
                     .addComponent(jLabel2))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(whichSurgery, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(performedHospitalName, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
                     .addComponent(jLabel3))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(performedByDrName, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(dateOfSurgery, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(AddSurgery, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(55, 55, 55)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 539, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(33, Short.MAX_VALUE))
@@ -174,6 +198,90 @@ public class addSurgery extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void AddSurgeryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AddSurgeryActionPerformed
+        // TODO add your handling code here:
+        try {
+
+            String surgery = whichSurgery.getText().trim();
+            String hospital = performedHospitalName.getText().trim();
+            String doctor = performedByDrName.getText().trim();
+            String date = dateOfSurgery.getText().trim();
+
+            if (surgery.isEmpty() || hospital.isEmpty()
+                    || doctor.isEmpty() || date.isEmpty()) {
+
+                JOptionPane.showMessageDialog(this,
+                        "All fields required.");
+                return;
+            }
+
+            Document doc = new Document()
+                    .append("surgeryId", "SURG" + System.currentTimeMillis())
+                    .append("patientId", patient.getPatientId())
+                    .append("patientAadhaar", patient.getAadhaar())
+                    .append("surgeryName", surgery)
+                    .append("hospitalName", hospital)
+                    .append("doctorName", doctor)
+                    .append("date", date)
+                    .append("addedBy", "Hospital");
+
+            service.SurgeryService.addSurgery(doc);
+
+            // Add row instantly in table (REAL TIME)
+            DefaultTableModel model
+                    = (DefaultTableModel) editSurgeryTable.getModel();
+
+            model.addRow(new Object[]{
+                surgery,
+                hospital,
+                doctor,
+                date
+            });
+
+            clearFields();
+
+            JOptionPane.showMessageDialog(this,
+                    "Surgery added successfully.");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }//GEN-LAST:event_AddSurgeryActionPerformed
+
+    private void clearFields() {
+        whichSurgery.setText("");
+        performedHospitalName.setText("");
+        performedByDrName.setText("");
+        dateOfSurgery.setText("");
+    }
+
+    private void loadSurgeryTable() {
+
+        if (patient == null) {
+            return;
+        }
+
+        DefaultTableModel model
+                = (DefaultTableModel) editSurgeryTable.getModel();
+
+        model.setRowCount(0);
+
+        List<Document> surgeries
+                = service.SurgeryService.getSurgeriesByPatientId(
+                        patient.getPatientId()
+                );
+
+        for (Document doc : surgeries) {
+
+            model.addRow(new Object[]{
+                doc.getString("surgeryName"),
+                doc.getString("hospitalName"),
+                doc.getString("doctorName"),
+                doc.getString("date")
+            });
+        }
+    }
 
     /**
      * @param args the command line arguments
@@ -211,8 +319,9 @@ public class addSurgery extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton AddSurgery;
+    private javax.swing.JTextField dateOfSurgery;
     private javax.swing.JTable editSurgeryTable;
-    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -220,9 +329,8 @@ public class addSurgery extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
+    private javax.swing.JTextField performedByDrName;
+    private javax.swing.JTextField performedHospitalName;
+    private javax.swing.JTextField whichSurgery;
     // End of variables declaration//GEN-END:variables
 }
